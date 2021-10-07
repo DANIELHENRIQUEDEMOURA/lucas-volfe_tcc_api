@@ -4,7 +4,7 @@
 from api.tables.classifiers import CLASSIFIERS
 
 
-def organic_matter_classifier(organic_matter):
+def _organic_matter_classifier(organic_matter):
     if organic_matter <= 2.5:
         return CLASSIFIERS.LOW
     elif 2.5 < organic_matter <= 5:
@@ -13,13 +13,13 @@ def organic_matter_classifier(organic_matter):
         return CLASSIFIERS.HIGH
 
 
-def grass_classifier(organic_matter: float, yield_expectation_kg: int, plant_density_hectare: int):
+def _grass_classifier(organic_matter: float, yield_expectation_kg: int, plant_density_hectare: int):
     values = {
         CLASSIFIERS.LOW: 90,
         CLASSIFIERS.MEDIUM: 70,
         CLASSIFIERS.HIGH: 50,
     }
-    organic_matter_class = organic_matter_classifier(organic_matter)
+    organic_matter_class = _organic_matter_classifier(organic_matter)
     kg_N_ha = values[organic_matter_class]
 
     # PENSAR EM UM METODO DE DEIXAR UMA MANEIRA DE EXPRESSAR
@@ -47,7 +47,7 @@ def grass_classifier(organic_matter: float, yield_expectation_kg: int, plant_den
 
 
 NITROGEN_6_1_14 = {
-    "grass": grass_classifier,
+    "grass": _grass_classifier,
     "consortium": {},
     "legume": {}
 }
