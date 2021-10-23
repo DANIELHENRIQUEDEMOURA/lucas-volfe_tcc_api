@@ -1,8 +1,8 @@
 """É possível a criação de serializer somente para exibição de campos especificos, relacionando outros modelos"""
 
 from rest_framework import serializers
-from api.models import Farm, AgriculturalYear, Plot, Grid, Sample, Recommendation, \
-    ChemicalAnalysis, IqsReport
+from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, Recommendation, \
+    ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.validators import func_to_valid_serializer, validate_agricultural_year_period
 
 
@@ -42,9 +42,9 @@ class GridSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class SampleSerializer(serializers.ModelSerializer):
+class SoilSampleSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Sample
+        model = SoilSample
         fields = '__all__'
 
 
@@ -54,15 +54,21 @@ class RecommendationSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class ChemicalAnalysisSerializer(serializers.ModelSerializer):
+class ChemicalLabReportSerializer(serializers.ModelSerializer):
     class Meta:
-        model = ChemicalAnalysis
+        model = ChemicalLabReport
         fields = '__all__'
 
 
-class IqsReportSerializer(serializers.ModelSerializer):
+class PhysicalLabReportSerializer(serializers.ModelSerializer):
     class Meta:
-        model = IqsReport
+        model = PhysicalLabReport
+        fields = '__all__'
+
+
+class BiologicalLabReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BiologicalLabReport
         fields = '__all__'
 
 
