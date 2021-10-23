@@ -7,17 +7,14 @@ from api.serializer import FarmSerializer
 
 
 class FarmsViewSet(viewsets.ModelViewSet):
-    """Exibindo propriedades"""
+    permission_classes = (IsAuthenticated,)
     queryset = Farm.objects.all()
     serializer_class = FarmSerializer
-    # Autenticação
-    # authentication_classes = [BasicAuthentication]
-    # permission_classes = [IsAuthenticated]
 
 
 class FarmSearchByNameViewSet(viewsets.ModelViewSet):
+    permission_classes = (IsAuthenticated,)
     serializer_class = FarmSerializer
 
     def get_queryset(self):
-        queryset = Farm.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''))
-        return queryset
+        return Farm.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''))
