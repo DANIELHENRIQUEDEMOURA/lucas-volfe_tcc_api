@@ -4,9 +4,9 @@ from rest_framework import viewsets, generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.http import JsonResponse
-from api.models import Recommendation, ChemicalAnalysis, Farm, Grid
+from api.models import Recommendation, ChemicalLabReport, Farm, Grid
 from api.models_choices import CULTURE_TO_BE_IMPLEMENTED, MANAGEMENT_SYSTEM
-from api.serializer import RecommendationSerializer, ChemicalAnalysisSerializer, FarmSerializer, GridSerializer
+from api.serializer import RecommendationSerializer, ChemicalLabReportSerializer, FarmSerializer, GridSerializer
 from api.tables.cultures.nitrogen_6_1_14 import NITROGEN_6_1_14
 from api.tables.cultures.phosphor_6_1_14 import PHOSPHOR_6_1_14
 from api.tables.cultures.potassium_6_1_14 import POTASSIUM_6_1_14
@@ -34,7 +34,7 @@ class GenerateRecommendationListApiView(generics.ListAPIView):
     serializer_class = RecommendationSerializer
 
     def get_queryset(self):
-        analysis = ChemicalAnalysisSerializer(ChemicalAnalysis.objects.get(grid=self.kwargs['pk'])).data
+        analysis = ChemicalLabReportSerializer(ChemicalLabReport.objects.get(grid=self.kwargs['pk'])).data
         grid = GridSerializer(Grid.objects.get(pk=analysis['grid'])).data
 
         limestone_type, total_lime_to_apply_tn_hac = liming(grid, analysis)

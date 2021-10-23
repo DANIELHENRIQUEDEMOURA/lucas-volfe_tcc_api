@@ -1,8 +1,8 @@
 from rest_framework import viewsets, generics
-from api.models import Farm, AgriculturalYear, Plot, Grid, Sample, \
-    Recommendation, ChemicalAnalysis, IqsReport
+from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, \
+    Recommendation, ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.serializer import PlotSerializer, GridSerializer, \
-    SampleSerializer, RecommendationSerializer, ChemicalAnalysisSerializer, IqsReportSerializer, \
+    SoilSampleSerializer, RecommendationSerializer, ChemicalLabReportSerializer, PhysicalLabReportSerializer, BiologicalLabReportSerializer, \
     Farm_AgriculturalYears_Serializer, AgriculturalYears_Plot_Serializer
 
 
@@ -16,9 +16,9 @@ class GridsViewSet(viewsets.ModelViewSet):
     serializer_class = GridSerializer
 
 
-class SamplesViewSet(viewsets.ModelViewSet):
-    queryset = Sample.objects.all()
-    serializer_class = SampleSerializer
+class SoilSamplesViewSet(viewsets.ModelViewSet):
+    queryset = SoilSample.objects.all()
+    serializer_class = SoilSampleSerializer
 
 
 class RecommendationsViewSet(viewsets.ModelViewSet):
@@ -26,14 +26,17 @@ class RecommendationsViewSet(viewsets.ModelViewSet):
     serializer_class = RecommendationSerializer
 
 
-class ChemicalAnalysissViewSet(viewsets.ModelViewSet):
-    queryset = ChemicalAnalysis.objects.all()
-    serializer_class = ChemicalAnalysisSerializer
+class ChemicalLabReportSerializerViewSet(viewsets.ModelViewSet):
+    queryset = ChemicalLabReport.objects.all()
+    serializer_class = ChemicalLabReportSerializer
 
+class PhysicalLabReportSerializerViewSet(viewsets.ModelViewSet):
+    queryset = PhysicalLabReport.objects.all()
+    serializer_class = PhysicalLabReportSerializer
 
-class IqsReportsViewSet(viewsets.ModelViewSet):
-    queryset = IqsReport.objects.all()
-    serializer_class = IqsReportSerializer
+class BiologicalLabReportSerializerViewSet(viewsets.ModelViewSet):
+    queryset = BiologicalLabReport.objects.all()
+    serializer_class = BiologicalLabReportSerializer
 
 
 
