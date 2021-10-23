@@ -1,5 +1,5 @@
 """É possível a criação de serializer somente para exibição de campos especificos, relacionando outros modelos"""
-
+from django.contrib.auth.models import User
 from rest_framework import serializers
 from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, Recommendation, \
     ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
@@ -94,3 +94,9 @@ class AgriculturalYears_Plot_Serializer(serializers.ModelSerializer):
 
     def get_culture_to_be_implemented(self, obj):
         return obj.get_culture_to_be_implemented_display()
+
+
+class RegisterUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'password')
