@@ -33,3 +33,8 @@ PREDECESSOR_CULTURE = (
     ('grass', 'Gramínea'),
     ('legume', 'Leguminosa')
 )
+
+FIRST_OR_SECOND_PLANTING = (
+    (1, 'Primeiro'),
+    (2, 'Segundo')
+)

@@ -2,46 +2,55 @@ from django.contrib.auth.models import User
 from rest_framework import viewsets, generics
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, \
+from api.models import AgriculturalYear, Plot, Grid, SoilSample, \
     Recommendation, ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.serializer import PlotSerializer, GridSerializer, \
-    SoilSampleSerializer, RecommendationSerializer, ChemicalLabReportSerializer, PhysicalLabReportSerializer, BiologicalLabReportSerializer, \
+    SoilSampleSerializer, RecommendationSerializer, ChemicalLabReportSerializer, PhysicalLabReportSerializer, \
+    BiologicalLabReportSerializer, \
     Farm_AgriculturalYears_Serializer, AgriculturalYears_Plot_Serializer, RegisterUserSerializer
+
 
 class PlotsViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = Plot.objects.all()
     serializer_class = PlotSerializer
 
+
 class GridsViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = Grid.objects.all()
     serializer_class = GridSerializer
+
 
 class SoilSamplesViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = SoilSample.objects.all()
     serializer_class = SoilSampleSerializer
 
+
 class RecommendationsViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = Recommendation.objects.all()
     serializer_class = RecommendationSerializer
+
 
 class ChemicalLabReportSerializerViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = ChemicalLabReport.objects.all()
     serializer_class = ChemicalLabReportSerializer
 
+
 class PhysicalLabReportSerializerViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = PhysicalLabReport.objects.all()
     serializer_class = PhysicalLabReportSerializer
 
+
 class BiologicalLabReportSerializerViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = BiologicalLabReport.objects.all()
     serializer_class = BiologicalLabReportSerializer
+
 
 class Farm_AgriculturalYears_ListApiView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
@@ -50,12 +59,14 @@ class Farm_AgriculturalYears_ListApiView(generics.ListAPIView):
     def get_queryset(self):
         return AgriculturalYear.objects.filter(farm_id=self.kwargs['pk'])
 
+
 class AgriculturalYears_Plot_ListApiView(generics.ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = AgriculturalYears_Plot_Serializer
 
     def get_queryset(self):
-        return Plot.objects.filter(culture_to_be_implemented=11,  agricultural_year=self.kwargs['pk'])
+        return Plot.objects.filter(culture_to_be_implemented=11, agricultural_year=self.kwargs['pk'])
+
 
 class RegisterViewSet(viewsets.GenericViewSet):
     permission_classes = (AllowAny,)

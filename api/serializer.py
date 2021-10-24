@@ -31,6 +31,9 @@ class AgriculturalYearSerializer(serializers.ModelSerializer):
 
 
 class PlotSerializer(serializers.ModelSerializer):
+    # farm_name = serializers.ReadOnlyField(source='farm.name')
+    farm = FarmSerializer(many=False, read_only=True)
+
     class Meta:
         model = Plot
         fields = '__all__'
