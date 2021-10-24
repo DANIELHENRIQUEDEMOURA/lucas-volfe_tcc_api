@@ -10,11 +10,6 @@ from api.serializer import PlotSerializer, GridSerializer, \
     Farm_AgriculturalYears_Serializer, AgriculturalYears_Plot_Serializer, RegisterUserSerializer
 
 
-class PlotsViewSet(viewsets.ModelViewSet):
-    permission_classes = (IsAuthenticated,)
-    queryset = Plot.objects.all()
-    serializer_class = PlotSerializer
-
 
 class GridsViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)

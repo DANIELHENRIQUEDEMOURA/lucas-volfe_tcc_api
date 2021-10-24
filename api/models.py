@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 
 from api.models_choices import CULTURE_TO_BE_IMPLEMENTED, MANAGEMENT_SYSTEM, PREDECESSOR_CULTURE, AREA_CONDITION, \
-    FIRST_OR_SECOND_PLANTING
+    FIRST_OR_SECOND_PLANTING, PLANTING_TYPE
 
 
 class Farm(models.Model):
@@ -13,7 +13,7 @@ class Farm(models.Model):
 
 
 class Plot(models.Model):
-    identifier = models.IntegerField(null=False, default=1)
+    identifier = models.CharField(max_length=100, null=False, default=1)
     farm = models.ForeignKey(Farm, on_delete=models.CASCADE, null=False)
     area_hectare = models.FloatField(null=True, default=0, blank=True)
     plant_density_hectare = models.IntegerField()
@@ -28,11 +28,11 @@ class Plot(models.Model):
 
 class AgriculturalYear(models.Model):
     plot = models.ForeignKey(Plot, on_delete=models.CASCADE, null=False)
-    planting_type = models.BooleanField(default=True)
+    planting_type = models.CharField(choices=PLANTING_TYPE, default=PLANTING_TYPE[0], max_length=20)
+    seed = models.CharField(max_length=100, default=None, blank=True, null=True)
+    harvested_bags = models.IntegerField(null=True, default=0, blank=True)
     planting_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     hasvest_date = models.DateTimeField(null=True, default=None, blank=True)
-    harvested_bags = models.IntegerField(null=True, default=0, blank=True)
-    seed = models.CharField(max_length=100, default=None, blank=True, null=True)
 
 
 class Grid(models.Model):

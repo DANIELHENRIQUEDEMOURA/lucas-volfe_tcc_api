@@ -1,12 +1,29 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.response import Response
 
-from api.models import Plot
-from api.serializer import PlotSerializer
+from api.models import Plot, Farm
+from api.serializer import PlotSerializer, FarmSerializer
 
 
 class PlotsViewSet(viewsets.ModelViewSet):
     queryset = Plot.objects.all()
     serializer_class = PlotSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = PlotSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(
+            farm=Farm.objects.get(pk=request.data['farm']['id'])
+        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        serializer = PlotSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(
+            farm=Farm.objects.get(pk=request.data['farm']['id'])
+        )
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class PlotSearchByNameViewSet(viewsets.ModelViewSet):

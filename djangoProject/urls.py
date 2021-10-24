@@ -6,9 +6,10 @@ from rest_framework.authtoken.views import obtain_auth_token
 
 from api.api_views.agricultural_year_view import AgriculturalYearSearchByNameViewSet, AgriculturalYearsViewSet
 from api.api_views.farm_view import FarmSearchByNameViewSet, FarmsViewSet
+from api.api_views.plot_view import PlotsViewSet
 from api.api_views.recommendation_view import GenerateRecommendationListApiView
 import rest_framework
-from api.views import PlotsViewSet, GridsViewSet, SoilSamplesViewSet, \
+from api.views import GridsViewSet, SoilSamplesViewSet, \
     RecommendationsViewSet, ChemicalLabReportSerializerViewSet, PhysicalLabReportSerializerViewSet, \
     BiologicalLabReportSerializerViewSet, Farm_AgriculturalYears_ListApiView, AgriculturalYears_Plot_ListApiView, \
     RegisterViewSet
