@@ -1,37 +1,27 @@
 """É possível a criação de serializer somente para exibição de campos especificos, relacionando outros modelos"""
 from django.contrib.auth.models import User
+from django.conf import settings
 from rest_framework import serializers
 from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, Recommendation, \
     ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.validators import func_to_valid_serializer, validate_agricultural_year_period
 
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'is_superuser', 'username', 'email', 'is_active']
+
+
 class FarmSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+
     class Meta:
         model = Farm
-        fields = '__all__'  # ['id', 'name']
-
-    def validate(self, data):
-        if not func_to_valid_serializer(data['name']):
-            raise serializers.ValidationError({'key': 'Mensagem do erro'})
-        return data
-
-
-class AgriculturalYearSerializer(serializers.ModelSerializer):
-    farm = serializers.PrimaryKeyRelatedField(many=False, read_only=True)
-
-    class Meta:
-        model = AgriculturalYear
         fields = '__all__'
-
-    def validate(self, data):
-        if not validate_agricultural_year_period(data['period']):
-            raise serializers.ValidationError({'period': 'Formatação incorreta: XX/XX'})
-        return data
 
 
 class PlotSerializer(serializers.ModelSerializer):
-    # farm_name = serializers.ReadOnlyField(source='farm.name')
     farm = FarmSerializer(many=False, read_only=True)
 
     class Meta:
@@ -39,7 +29,19 @@ class PlotSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class AgriculturalYearSerializer(serializers.ModelSerializer):
+    plot = PlotSerializer(many=False, read_only=True)
+    planting_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    hasvest_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
+    class Meta:
+        model = AgriculturalYear
+        fields = '__all__'
+
+
 class GridSerializer(serializers.ModelSerializer):
+    plot = PlotSerializer(many=False, read_only=True)
+
     class Meta:
         model = Grid
         fields = '__all__'
