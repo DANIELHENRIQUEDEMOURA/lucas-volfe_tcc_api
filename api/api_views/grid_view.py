@@ -1,9 +1,10 @@
-from rest_framework import viewsets, generics, status
+from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from django.db.models import Q
 
 from api.models import Grid, Plot
-from api.serializer import GridSerializer
+from api.serializer import Grid_Plot_Serializer, GridSerializer
 
 
 class GridsViewSet(viewsets.ModelViewSet):
@@ -29,16 +30,14 @@ class GridsViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class GridSearchByNameViewSet(generics.ListAPIView):
+class GridSearchByNameViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
-    queryset = Grid.objects.all()
-    serializer_class = GridSerializer
+    serializer_class = Grid_Plot_Serializer
 
     def get_queryset(self):
-        queryset = Grid.objects.filter(name__icontains=self.request.GET.get('searchTerm', '')[:-1])
-        return queryset
-
-    def list(self):
-        queryset = Grid.objects.filter(name__icontains=self.request.GET.get('searchTerm', '')[:-1])
+        term = self.request.GET.get('searchTerm', '')
+        prefetch = Plot.objects.filter(identifier__icontains=term)
+        queryset = Grid.objects.filter(Q(identifier__icontains=term)
+                    | Q(area_hectare__icontains=term) | Q(plot__in=prefetch))
         return queryset
 

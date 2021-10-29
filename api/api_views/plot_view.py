@@ -1,9 +1,10 @@
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from django.db.models import Q
 
 from api.models import Plot, Farm
-from api.serializer import PlotSerializer, FarmSerializer
+from api.serializer import Plot_Farm_Serializer, PlotSerializer
 
 
 class PlotsViewSet(viewsets.ModelViewSet):
@@ -30,8 +31,12 @@ class PlotsViewSet(viewsets.ModelViewSet):
 
 
 class PlotSearchByNameViewSet(viewsets.ModelViewSet):
-    serializer_class = PlotSerializer
+    permission_classes = (IsAuthenticated,)
+    serializer_class = Plot_Farm_Serializer
 
     def get_queryset(self):
-        queryset = Plot.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''))
+        term = self.request.GET.get('searchTerm', '')
+        prefetch = Farm.objects.filter(name__icontains=term)
+        queryset = Plot.objects.filter(Q(identifier__icontains=term)
+                    | Q(farm__in=prefetch))
         return queryset

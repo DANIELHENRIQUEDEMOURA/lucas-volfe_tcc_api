@@ -39,3 +39,4 @@ class FarmSearchByNameViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Farm.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''))
+

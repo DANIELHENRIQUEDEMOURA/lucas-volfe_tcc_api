@@ -93,10 +93,11 @@ class ChemicalLabReport(models.Model):
 
 class SoilAnalysis(models.Model):
     grid = models.ForeignKey(Grid, on_delete=models.CASCADE, null=True)
-    physical_lab_report = models.ForeignKey(PhysicalLabReport, on_delete=models.CASCADE, null=True)
-    biological_lab_report = models.ForeignKey(BiologicalLabReport, on_delete=models.CASCADE, null=True)
-    chemical_lab_report = models.ForeignKey(ChemicalLabReport, on_delete=models.CASCADE, null=True)
+    physical_lab_report = models.ForeignKey(PhysicalLabReport, on_delete=models.CASCADE, null=True, blank=False)
+    biological_lab_report = models.ForeignKey(BiologicalLabReport, on_delete=models.CASCADE, null=True, blank=False)
+    chemical_lab_report = models.ForeignKey(ChemicalLabReport, on_delete=models.CASCADE, null=True, blank=False)
     agricultural_year = models.ForeignKey(AgriculturalYear, on_delete=models.CASCADE, null=False)
+    register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
 
 
 class SoilSample(models.Model):
@@ -113,3 +114,4 @@ class Recommendation(models.Model):
     npk = models.CharField(max_length=20, default=None, blank=True)
     iqs = models.CharField(max_length=20, default=None, blank=True)
     date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
+

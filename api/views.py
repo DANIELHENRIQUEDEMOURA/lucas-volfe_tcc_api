@@ -6,8 +6,7 @@ from api.models import AgriculturalYear, Plot, Grid, SoilSample, \
     Recommendation, ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.serializer import PlotSerializer, GridSerializer, \
     SoilSampleSerializer, RecommendationSerializer, ChemicalLabReportSerializer, PhysicalLabReportSerializer, \
-    BiologicalLabReportSerializer, \
-    Farm_AgriculturalYears_Serializer, AgriculturalYears_Plot_Serializer, RegisterUserSerializer
+    BiologicalLabReportSerializer, RegisterUserSerializer
 
 
 
@@ -45,22 +44,6 @@ class BiologicalLabReportSerializerViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
     queryset = BiologicalLabReport.objects.all()
     serializer_class = BiologicalLabReportSerializer
-
-
-class Farm_AgriculturalYears_ListApiView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
-    serializer_class = Farm_AgriculturalYears_Serializer
-
-    def get_queryset(self):
-        return AgriculturalYear.objects.filter(farm_id=self.kwargs['pk'])
-
-
-class AgriculturalYears_Plot_ListApiView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
-    serializer_class = AgriculturalYears_Plot_Serializer
-
-    def get_queryset(self):
-        return Plot.objects.filter(culture_to_be_implemented=11, agricultural_year=self.kwargs['pk'])
 
 
 class RegisterViewSet(viewsets.GenericViewSet):
