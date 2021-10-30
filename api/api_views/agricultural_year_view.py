@@ -1,37 +1,56 @@
-from rest_framework import viewsets, generics
+from rest_framework import viewsets, status
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.authentication import TokenAuthentication
+from django.db.models import Q
 
-from api.models import AgriculturalYear
-from api.serializer import AgriculturalYearSerializer
+from api.models import AgriculturalYear, Farm, Plot
+from api.serializer import AgriculturalYear_Plot_Serializer, AgriculturalYearSerializer, Plot_Farm_Serializer
 
 
 class AgriculturalYearsViewSet(viewsets.ModelViewSet):
-    queryset = AgriculturalYear.objects.all()
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
     serializer_class = AgriculturalYearSerializer
+
+    def get_queryset(self):
+        filter_user = get_user_filter_agricultural_year(self.request.user)
+        return AgriculturalYear.objects.filter(filter_user)
 
     def create(self, request, *args, **kwargs):
         serializer = AgriculturalYearSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(
+            plot=Plot.objects.get(pk=request.data['plot']['id'])
+        )
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
-        serializer = AgriculturalYearSerializer(instance=self.get_object(), data=request.data)
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        instance.plot = Plot.objects.get(pk=request.data['plot']['id'])
+        serializer = AgriculturalYearSerializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        serializer.update(instance, serializer.validated_data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class AgriculturalYearSearchByNameViewSet(generics.ListAPIView):
-    queryset = AgriculturalYear.objects.all()
-    serializer_class = AgriculturalYearSerializer
-    # permission_classes = [IsAdminUser]
+class AgriculturalYearSearchByNameViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = AgriculturalYear_Plot_Serializer
 
     def get_queryset(self):
-        queryset = AgriculturalYear.objects.filter(name__icontains=self.request.GET.get('searchTerm', '')[:-1])
+        term = self.request.GET.get('searchTerm', '')
+        filter_user = get_user_filter_agricultural_year(self.request.user)
+        prefetch_pf = Plot.objects.filter(identifier__icontains=term)
+        queryset = AgriculturalYear.objects.filter(Q(Q(planting_date__icontains=term)
+                    | Q(seed__icontains=term) | Q(plot__in=prefetch_pf)) & filter_user)
         return queryset
 
-    def list(self):
-        queryset = AgriculturalYear.objects.filter(name__icontains=self.request.GET.get('searchTerm', '')[:-1])
-        return queryset
+
+def get_user_filter_agricultural_year(user_auth):
+    prefetch_f = Farm.objects.filter(user=user_auth)
+    prefetch_p = Plot.objects.filter(farm__in=prefetch_f)
+    return Q(plot__in=prefetch_p)
 

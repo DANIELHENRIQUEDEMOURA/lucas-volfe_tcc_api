@@ -1,286 +1,46 @@
-import math
-
-from rest_framework import viewsets, generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import viewsets, status
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.response import Response
-from django.http import JsonResponse
-from api.models import Recommendation, ChemicalLabReport, Farm, Grid
-from api.models_choices import CULTURE_TO_BE_IMPLEMENTED, MANAGEMENT_SYSTEM
-from api.serializer import RecommendationSerializer, ChemicalLabReportSerializer, FarmSerializer, GridSerializer
-from api.tables.cultures.nitrogen_6_1_14 import NITROGEN_6_1_14
-from api.tables.cultures.phosphor_6_1_14 import PHOSPHOR_6_1_14
-from api.tables.cultures.potassium_6_1_14 import POTASSIUM_6_1_14
-from api.tables.npk_formulas import NPK_FORMULAS
-from api.tables.table_5_2 import TABLE_5_2
-from api.tables.table_5_3 import TABLE_5_3
-from api.tables.table_6_1 import TABLE_6_1
-from api.tables.table_6_4 import TABLE_6_4
-from api.tables.table_6_9 import TABLE_6_9
-from api.tables.table_8_4 import TABLE_8_4
-from api.tables.table_9_1 import TABLE_9_1
-from api.tables.table_9_5 import TABLE_9_5
+from rest_framework.permissions import IsAuthenticated
+from django.db.models import Q
+
+from api.models import AgriculturalYear, Farm, Grid, Plot, SoilAnalysis, Recommendation
+from api.serializer import RecommendationSerializer
+from api.services.fertilizing_service import FertilizingService
+from api.services.soil_quality_service import SoilQualityService
 
 
 class RecommendationsViewSet(viewsets.ModelViewSet):
-    """Exibindo propriedades"""
-    queryset = Recommendation.objects.all()
-    serializer_class = RecommendationSerializer
-    # Autenticação
-    # authentication_classes = [BasicAuthentication]
-    # permission_classes = [IsAuthenticated]
-
-
-class GenerateRecommendationListApiView(generics.ListAPIView):
-    serializer_class = RecommendationSerializer
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = RecommendationSerializer 
+    http_method_names = ['get', 'post', 'head', 'delete']
 
     def get_queryset(self):
-        analysis = ChemicalLabReportSerializer(ChemicalLabReport.objects.get(grid=self.kwargs['pk'])).data
-        grid = GridSerializer(Grid.objects.get(pk=analysis['grid'])).data
-
-        limestone_type, total_lime_to_apply_tn_hac = liming(grid, analysis)
-        npk(grid, analysis)
-
-        ret = {
-            'liming': {
-                'limestone_type': limestone_type,
-                'total_lime_to_apply_tn_hac': total_lime_to_apply_tn_hac
-            },
-            'npk': {
-                'formule': (0, 0, 0),
-                'total_tn_hac': 1
-            }
-        }
-        return JsonResponse(ret)
-
-
-def liming(grid, analysis):
-    # Sistema de manejo?
-    # Existe a possibilidade de alterações de valores
-    # Disponibiliza o pH necessário para tomada de decisão 6 ou 5,5
-    ph_reference = TABLE_5_3[grid['area_condition']]['ph_reference']
-    decision_making_ph = TABLE_5_3[grid['area_condition']]['decision_making']['ph']
-    decision_making_al = TABLE_5_3[grid['area_condition']]['decision_making']['al']
-
-    if analysis['ph_water'] > decision_making_ph:
-        return 'não aplica', 0
-
-    if analysis['ph_water'] > decision_making_ph and \
-            analysis['al_mg_l'] >= decision_making_al:
-        return 'não aplica', 0
-
-    # Quantidade de calcario (PRNT 100%)
-    # pH desejado?
-    qty_liming_prnt_100 = TABLE_5_2[analysis['smp']][ph_reference]
-
-    total_lime_to_apply_tn_hac = (qty_liming_prnt_100 * 100) / grid['prnt_applied']
-
-    limestone_type = 'calcítico' if analysis['relation_ca_mg'] < 3 else 'dolomítico'
-
-    # quantidade de calcário de acordo com a referencia da tabela
-    return limestone_type, round(total_lime_to_apply_tn_hac, 2)
-
-
-def nitrogen(grid, analysis):
-
-    # Somente em milho
-    if grid['culture_to_be_implemented'] != 'corn':
-        return
-
-    organic_matter = analysis['organic_matter']
-    yield_expectation_kg = grid['yield_expectation_kg']
-    plant_density_hectare = grid['plant_density_hectare']
-
-    qty_kg_N_ha = NITROGEN_6_1_14[grid['predecessor_culture']] \
-        (organic_matter, yield_expectation_kg, plant_density_hectare)
-
-    total_base = 0
-    total_coverage = 0
-
-    if grid['management_system'] == 'conventional':
-        # Sugere-se aplica entre 10 e 30 kg de N/ha
-        total_base = 30
-        total_coverage = qty_kg_N_ha - total_base
-
-    elif grid['management_system'] == 'no-till':
-        # Sugere-se aplica entre 20 a 40 kg de N/ha
-        total_base = 40
-        total_coverage = qty_kg_N_ha - total_base
-
-    return total_base, total_coverage
-
-
-def phosphor(grid, analysis):
-    clay_class = TABLE_6_1['clay'](analysis['clay'])
-    phosphor_class = TABLE_6_4[clay_class](analysis['p_mg_l'])
-    yield_expectation_kg = grid['yield_expectation_kg']
-    qty_P2_O5_ha = PHOSPHOR_6_1_14[grid['first_or_second_planting']](phosphor_class, yield_expectation_kg)
-    return qty_P2_O5_ha
-
-
-def potassium(grid, analysis):
-    potassium_class = TABLE_6_9(analysis['ctc_dm_3'], analysis['k_mg_l'])
-    yield_expectation_kg = grid['yield_expectation_kg']
-    qty_K2_O_ha = POTASSIUM_6_1_14[grid['first_or_second_planting']](potassium_class, yield_expectation_kg)
-    return qty_K2_O_ha
-
-
-def npk(grid, analysis):
-
-    total_base, total_coverage = nitrogen(grid, analysis)
-    qty_P2_O5_ha = phosphor(grid, analysis)
-    qty_K2_O_ha = potassium(grid, analysis)
-
-    # Dividir por um número que proporcione uma relação (total_base)
-    # Calcular relação entre nutrientes
-    n = total_base / total_base
-    p = qty_P2_O5_ha / total_base
-    k = qty_K2_O_ha / total_base
-
-    formules = {
-        'exact': [],
-        'alternative': [],
-        'alternative_isolete': {
-            'p': [],
-            'k': [],
-        }
-    }
-
-    # Avaliar fórmulas cadastradas
-    for formule in NPK_FORMULAS:
-        n_form_proportion = 1
-        p_form_proportion = formule[1] / (formule[0] or 1)
-        k_form_proportion = formule[2] / (formule[0] or 1)
-
-        # Verifica se a fórmula atende a necessidade
-        if math.trunc(p) == math.trunc(p_form_proportion):
-            formules['alternative'].append(formule)
-            formules['alternative_isolete']['p'].append(formule)
-
-        if math.trunc(k) == math.trunc(k_form_proportion):
-            formules['alternative'].append(formule)
-            formules['alternative_isolete']['k'].append(formule)
-
-        if math.trunc(k) == math.trunc(k_form_proportion) and \
-                math.trunc(p) == math.trunc(p_form_proportion):
-            formules['exact'].append(formule)
-
-    npk_reference = [0]
-    if formules['exact']:
-        npk_reference = formules['exact'][0]
-
-    elif formules['alternative']:
-        npk_reference = formules['alternative'][0]
-
-    n_relation = n * npk_reference[0]
-    p_relation = p * npk_reference[0]
-    k_relation = k * npk_reference[0]
-
-    # Calcular a quantidade que deve ser aplicada
-    # 100 da fórmula
-    n_to_apply = math.trunc(total_base * 100 / n_relation)
-    p_to_apply = math.trunc(qty_P2_O5_ha * 100 / p_relation)
-    k_to_apply = math.trunc(qty_K2_O_ha * 100 / k_relation)
-
-    if n_to_apply == p_to_apply == k_to_apply:
-        recommended_dose = n_to_apply
-
-    if total_coverage > 100:
-        'Divide em 2 aplicações, nesse caso, preciso mecher em alguma formula anterior?'
-        'Preciso gerar outra formula para aplicar em cobertura?'
-
-
-    'https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 50min'
-    NPK_FORMULAS
-    'ou'
-    'Utilizar fertilizantes matérias primas, T. 8.4 pg 304 / 317 T. 9.1 - 9.2 - 9.5'
-
-
-    'isso deve ser entrada do usuário'
-    'sulfato de amônio      20%'
-    'cloreto de potássio    60%'
-    'POSSO UTILIZAR MAIS DE 1?'
-    TABLE_8_4
-
-    '4-14-8'
-    npk_reference
-
-    '4%N da fórmula'
-    'divide por SA 20% N'
-    'quanto de sulfato estará aplicando?'
-    '4 / 20 * 1000 = 200kg SA'
-    sulphate_source = TABLE_8_4
-    npk_reference[0] / sulphate_source * 1000
-
-    'quanto de potassio?'
-    '8 / 60 * 1000 = 134kg KCl'
-
-    'total: 334kg de AS e KCl'
-
-    'trabalhar com Tonelada'
-    '1000 - 334 = 666kg'
-
-    'escolher fonte de Fósforo, no exemplo super simples 18%'
-    '666 * 18 = 11988 de SS'
-
-    '14 do fósforo: 14000 - 11988 = 2012'
-
-    'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
-    '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
-
-    '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
-    '666 - 9,21 = 656 kg de SS'
-
-    ## == qual quantidade aplicar sem analise? == ##
-
-    'ver se tem diferença entre as fórmulas'
-    'sempre iniciar pelo fosforo a recomendação pq é o mais retido'
-
-    'revisar https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 114min'
-
-
-
-    TABLE_9_1
-
-
-    print('success')
-
-
-def organic_fertilizer(grid, analysis):
-
-    organic_fertilizer_type = 'chicken_bed'
-
-    TABLE_9_1 = 'tipo a ser aplicado'
-
-    npk_reference = (9, 33, 12)
-    recommended_dose = 350
-
-    n_dry_matter = 2.5
-    p2o5_dry_matter = 4
-    k2o_dry_matter = 3
-    dry_matter = 80
-
-    n_in_npk_reference = npk_reference[0] * recommended_dose / 100
-    p_in_npk_reference = npk_reference[1] * recommended_dose / 100
-    k_in_npk_reference = npk_reference[2] * recommended_dose / 100
-
-
-    efficiency_index_n = TABLE_9_5[organic_fertilizer_type]['n'][grid['first_or_second_planting']]
-    efficiency_index_p = TABLE_9_5[organic_fertilizer_type]['p'][grid['first_or_second_planting']]
-    efficiency_index_k = TABLE_9_5[organic_fertilizer_type]['k'][grid['first_or_second_planting']]
-
-
-    # Adubo sólido
-    # K é disponibilizado 100% sempre no primeiro cultivo
-    a = ((dry_matter / 100) * (k2o_dry_matter / 100) * efficiency_index_k) / k_in_npk_reference
-
-    # Adubo líquido
-    # a = (dry_matter / 100 * d) / k_in_npk_reference
-
-    qd_n = a * (dry_matter / 100) * (n_dry_matter / 100) * efficiency_index_n
-    qd_p = a * (dry_matter / 100) * (p2o5_dry_matter / 100) * efficiency_index_p
-
-
-
-
-    TABLE_9_2 = 1
+        filter_user = get_user_filter_soil_sample(self.request.user)
+        return Recommendation.objects.filter(filter_user)
+
+    def create(self, request, *args, **kwargs):
+        serializer = RecommendationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        soil_analysis=SoilAnalysis.objects.get(pk=request.data['soil_analysis']['id'])
+        npk = FertilizingService().generate_npk(soil_analysis)
+        iqs = SoilQualityService().generate_iqs(soil_analysis)
+        soil_class = SoilQualityService().classify_soil(soil_analysis)
+        serializer.save(
+            soil_analysis=soil_analysis,
+            npk=npk,
+            iqs=iqs,
+            soil_class=soil_class
+        )
+        return Response(serializer.data)
+
+
+def get_user_filter_soil_sample(user_auth):
+    prefetch_f = Farm.objects.filter(user=user_auth)
+    prefetch_p = Plot.objects.filter(farm__in=prefetch_f)
+    prefetch_g = Grid.objects.filter(plot__in=prefetch_p)
+    prefetch_ay = AgriculturalYear.objects.filter(plot__in=prefetch_p)
+    prefetch_sa = SoilAnalysis.objects.filter(Q(grid__in=prefetch_g) & Q(agricultural_year__in=prefetch_ay))
+    return Q(soil_analysis__in=prefetch_sa)
 

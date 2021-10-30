@@ -1,99 +1,171 @@
 """É possível a criação de serializer somente para exibição de campos especificos, relacionando outros modelos"""
 from django.contrib.auth.models import User
+from django.conf import settings
 from rest_framework import serializers
-from api.models import Farm, AgriculturalYear, Plot, Grid, SoilSample, Recommendation, \
+from api.models import Farm, AgriculturalYear, Plot, Grid, SoilAnalysis, SoilSample, Recommendation, \
     ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
 from api.validators import func_to_valid_serializer, validate_agricultural_year_period
 
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'is_superuser', 'username', 'email', 'is_active']
+
+
 class FarmSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+
     class Meta:
         model = Farm
-        fields = '__all__'  # ['id', 'name']
-
-    def validate(self, data):
-        if not func_to_valid_serializer(data['name']):
-            raise serializers.ValidationError({'key': 'Mensagem do erro'})
-        return data
-
-
-class AgriculturalYearSerializer(serializers.ModelSerializer):
-    farm = serializers.PrimaryKeyRelatedField(many=False, read_only=True)
-
-    class Meta:
-        model = AgriculturalYear
         fields = '__all__'
-
-    def validate(self, data):
-        if not validate_agricultural_year_period(data['period']):
-            raise serializers.ValidationError({'period': 'Formatação incorreta: XX/XX'})
-        return data
 
 
 class PlotSerializer(serializers.ModelSerializer):
+    farm = FarmSerializer(many=False, read_only=True)
+
     class Meta:
         model = Plot
         fields = '__all__'
 
 
+class AgriculturalYearSerializer(serializers.ModelSerializer):
+    plot = PlotSerializer(many=False, read_only=True)
+    planting_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    hasvest_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
+    class Meta:
+        model = AgriculturalYear
+        fields = '__all__'
+
+
 class GridSerializer(serializers.ModelSerializer):
+    plot = PlotSerializer(many=False, read_only=True)
+
     class Meta:
         model = Grid
         fields = '__all__'
 
 
+class ChemicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ChemicalLabReport
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
+
+class PhysicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PhysicalLabReport
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
+
+class BiologicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = BiologicalLabReport
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
+
+class SoilAnalysisSerializer(serializers.ModelSerializer):
+    grid = GridSerializer(many=False, read_only=True)
+    agricultural_year = AgriculturalYearSerializer(many=False, read_only=True)
+    physical_lab_report = PhysicalLabReportSerializer(many=False, read_only=True)
+    biological_lab_report = BiologicalLabReportSerializer(many=False, read_only=True)
+    chemical_lab_report = ChemicalLabReportSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
+    class Meta:
+        model = SoilAnalysis
+        fields = '__all__'
+
+
 class SoilSampleSerializer(serializers.ModelSerializer):
+    soil_analysis = SoilAnalysisSerializer(many=False, read_only=True)
+    date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
     class Meta:
         model = SoilSample
         fields = '__all__'
 
 
 class RecommendationSerializer(serializers.ModelSerializer):
+    soil_analysis = SoilAnalysisSerializer(many=False, read_only=True)
+    date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
     class Meta:
         model = Recommendation
         fields = '__all__'
+        actions_readonly_fields = {
+            ('update', 'partial_update'): ('client', )
+        }
 
 
-class ChemicalLabReportSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ChemicalLabReport
-        fields = '__all__'
-
-
-class PhysicalLabReportSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PhysicalLabReport
-        fields = '__all__'
-
-
-class BiologicalLabReportSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = BiologicalLabReport
-        fields = '__all__'
-
-
-class Farm_AgriculturalYears_Serializer(serializers.ModelSerializer):
-    # Para campos que possui choice como field:
-    # serializers.SerializerMethodField()
-    farm = serializers.ReadOnlyField(source='farm.name')
-
-    class Meta:
-        model = AgriculturalYear
-        fields = '__all__'
-
-    # def get_SerializerMethodField(self, obj):
-    #     return obj.get_SerializerMethodField_display()
-
-
-class AgriculturalYears_Plot_Serializer(serializers.ModelSerializer):
-    culture_to_be_implemented = serializers.SerializerMethodField()
+class Plot_Farm_Serializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
 
     class Meta:
         model = Plot
         fields = '__all__'
 
-    def get_culture_to_be_implemented(self, obj):
-        return obj.get_culture_to_be_implemented_display()
+    def get_name(self, obj):
+        return obj.identifier+' - '+obj.farm.name
+
+
+class AgriculturalYear_Plot_Serializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AgriculturalYear
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.plot.identifier+' - '+obj.plot.farm.name+' - '+obj.seed+' - '+obj.planting_date.strftime('%d/%m/%Y')
+
+
+class Grid_Plot_Serializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Grid
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.plot.identifier+' - '+obj.plot.farm.name+' - '+str(obj.identifier)+' - '+str(obj.area_hectare)+'ha'
+
+
+class SoilAnalysis_Grid_AgriculturalYear_Serializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Grid
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return str(obj.grid.identifier)+' - '+str(obj.grid.area_hectare)+'ha - '+obj.agricultural_year.seed+' - '\
+            +obj.agricultural_year.planting_date.strftime('%d/%m/%Y')
 
 
 class RegisterUserSerializer(serializers.ModelSerializer):
