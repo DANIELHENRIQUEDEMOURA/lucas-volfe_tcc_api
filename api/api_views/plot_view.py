@@ -1,4 +1,5 @@
 from rest_framework import viewsets, status
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
@@ -8,9 +9,13 @@ from api.serializer import Plot_Farm_Serializer, PlotSerializer
 
 
 class PlotsViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
-    queryset = Plot.objects.all()
     serializer_class = PlotSerializer
+
+    def get_queryset(self):
+        filter_user = get_user_filter_plot(self.request.user)
+        return Plot.objects.filter(filter_user)
 
     def create(self, request, *args, **kwargs):
         serializer = PlotSerializer(data=request.data)
@@ -31,12 +36,20 @@ class PlotsViewSet(viewsets.ModelViewSet):
 
 
 class PlotSearchByNameViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
     serializer_class = Plot_Farm_Serializer
 
     def get_queryset(self):
         term = self.request.GET.get('searchTerm', '')
-        prefetch = Farm.objects.filter(name__icontains=term)
-        queryset = Plot.objects.filter(Q(identifier__icontains=term)
-                    | Q(farm__in=prefetch))
+        filter_user = get_user_filter_plot(self.request.user)
+        prefetch_ff = Farm.objects.filter(name__icontains=term)
+        queryset = Plot.objects.filter((Q(identifier__icontains=term)
+                    | Q(farm__in=prefetch_ff)) & filter_user)
         return queryset
+
+
+def get_user_filter_plot(user_auth):
+    prefetch_f = Farm.objects.filter(user=user_auth)
+    return Q(farm__in=prefetch_f)
+

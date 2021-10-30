@@ -48,21 +48,45 @@ class GridSerializer(serializers.ModelSerializer):
 
 
 class ChemicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
     class Meta:
         model = ChemicalLabReport
         fields = '__all__'
 
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
 
 class PhysicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
     class Meta:
         model = PhysicalLabReport
         fields = '__all__'
 
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
 
 class BiologicalLabReportSerializer(serializers.ModelSerializer):
+    user = UserSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    name = serializers.SerializerMethodField()
+
     class Meta:
         model = BiologicalLabReport
         fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
 
 
 class SoilAnalysisSerializer(serializers.ModelSerializer):
@@ -80,7 +104,7 @@ class SoilAnalysisSerializer(serializers.ModelSerializer):
 
 class SoilSampleSerializer(serializers.ModelSerializer):
     soil_analysis = SoilAnalysisSerializer(many=False, read_only=True)
-    collect_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
 
     class Meta:
         model = SoilSample
@@ -88,9 +112,15 @@ class SoilSampleSerializer(serializers.ModelSerializer):
 
 
 class RecommendationSerializer(serializers.ModelSerializer):
+    soil_analysis = SoilAnalysisSerializer(many=False, read_only=True)
+    date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+
     class Meta:
         model = Recommendation
         fields = '__all__'
+        actions_readonly_fields = {
+            ('update', 'partial_update'): ('client', )
+        }
 
 
 class Plot_Farm_Serializer(serializers.ModelSerializer):
@@ -134,7 +164,7 @@ class SoilAnalysis_Grid_AgriculturalYear_Serializer(serializers.ModelSerializer)
         fields = '__all__'
 
     def get_name(self, obj):
-        return obj.grid.identifier+' - '+str(obj.grid.area_hectare)+'ha'+obj.agricultural_year.seed+' - '\
+        return str(obj.grid.identifier)+' - '+str(obj.grid.area_hectare)+'ha - '+obj.agricultural_year.seed+' - '\
             +obj.agricultural_year.planting_date.strftime('%d/%m/%Y')
 
 

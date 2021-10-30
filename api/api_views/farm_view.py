@@ -34,9 +34,10 @@ class FarmsViewSet(viewsets.ModelViewSet):
 
 
 class FarmSearchByNameViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
     serializer_class = FarmSerializer
 
     def get_queryset(self):
-        return Farm.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''))
+        return Farm.objects.filter(name__icontains=self.request.GET.get('searchTerm', ''), user=self.request.user)
 

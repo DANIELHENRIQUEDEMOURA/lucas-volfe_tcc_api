@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.contrib.postgres.fields import JSONField
 
 from api.models_choices import CULTURE_TO_BE_IMPLEMENTED, MANAGEMENT_SYSTEM, PREDECESSOR_CULTURE, AREA_CONDITION, \
     FIRST_OR_SECOND_PLANTING, PLANTING_TYPE
@@ -44,6 +45,7 @@ class Grid(models.Model):
 
 
 class PhysicalLabReport(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)
@@ -55,6 +57,7 @@ class PhysicalLabReport(models.Model):
 
 
 class BiologicalLabReport(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)
@@ -68,6 +71,7 @@ class BiologicalLabReport(models.Model):
 
 
 class ChemicalLabReport(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)
@@ -111,7 +115,8 @@ class SoilSample(models.Model):
 
 class Recommendation(models.Model):
     soil_analysis = models.ForeignKey(SoilAnalysis, on_delete=models.CASCADE, null=True)
-    npk = models.CharField(max_length=20, default=None, blank=True)
-    iqs = models.CharField(max_length=20, default=None, blank=True)
+    npk = models.JSONField(null=True, blank=True)
+    iqs = models.JSONField(null=True, blank=True)
+    soil_class = models.JSONField(null=True, blank=True)
     date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
 
