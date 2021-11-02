@@ -16,7 +16,7 @@ class SoilQualityService():
             exception.status_code = status.HTTP_400_BAD_REQUEST
             raise exception
         final_iqs_object = prepare_iqs(analysis.biological_lab_report)
-        return final_iqs_object.__dict__
+        return final_iqs_object.to_dict()
 
     def classify_soil(self, analysis):
 
@@ -30,13 +30,29 @@ class SoilQualityService():
         return final_soil_class_object.__dict__
 
 
+class IqsClass:
+    value = 0.0
+    soil_class = SoilQualityClasses.LOW
+
+
 class Iqs:
-    biomass_carbon = {"value": 0.0, "class": SoilQualityClasses.LOW}
-    beta_glucosidase = {"value": 0.0, "class": SoilQualityClasses.LOW}
-    ariphosphatase = {"value": 0.0, "class": SoilQualityClasses.LOW}
-    acid_phosphatase = {"value": 0.0, "class": SoilQualityClasses.LOW}
-    organic_matter = {"value": 0.0, "class": SoilQualityClasses.LOW}
-    iqs = {"value": 0.0, "class": SoilQualityClasses.VERY_LOW}
+    biomass_carbon = IqsClass()
+    beta_glucosidase = IqsClass()
+    ariphosphatase = IqsClass()
+    acid_phosphatase = IqsClass()
+    organic_matter = IqsClass()
+    iqs = IqsClass()
+
+    def to_dict(self):
+        return_value = self.__dict__
+        return_value['biomass_carbon'] = self.biomass_carbon.__dict__
+        return_value['beta_glucosidase'] = self.beta_glucosidase.__dict__
+        return_value['ariphosphatase'] = self.ariphosphatase.__dict__
+        return_value['acid_phosphatase'] = self.acid_phosphatase.__dict__
+        return_value['organic_matter'] = self.organic_matter.__dict__
+        return_value['iqs'] = self.iqs.__dict__
+        return return_value
+
 
 
 class SoilClass:
@@ -57,16 +73,16 @@ class SoilClass:
 
 def prepare_iqs(biological_lab_report):
     iqs = Iqs()
-    iqs.biomass_carbon['value'] = biological_lab_report.cbm
-    iqs.biomass_carbon['class'] = classify_iqs_part(biological_lab_report.cbm, 153, 324)
-    iqs.beta_glucosidase['value'] = biological_lab_report.beta_glucosidase
-    iqs.beta_glucosidase['class'] = classify_iqs_part(biological_lab_report.beta_glucosidase, 37, 115)
-    iqs.ariphosphatase['value'] = biological_lab_report.ariphosphatase
-    iqs.ariphosphatase['class'] = classify_iqs_part(biological_lab_report.ariphosphatase, 31, 70)
-    iqs.acid_phosphatase['value'] = biological_lab_report.acid_phosphatase
-    iqs.acid_phosphatase['class'] = classify_iqs_part(biological_lab_report.acid_phosphatase, 264, 494)
-    iqs.organic_matter['value'] = biological_lab_report.organic_matter
-    iqs.organic_matter['class'] = classify_iqs_part(biological_lab_report.organic_matter, 2.5, 5)
+    iqs.biomass_carbon.value = biological_lab_report.cbm
+    iqs.biomass_carbon.soil_class = classify_iqs_part(biological_lab_report.cbm, 153, 324)
+    iqs.beta_glucosidase.value = biological_lab_report.beta_glucosidase
+    iqs.beta_glucosidase.soil_class = classify_iqs_part(biological_lab_report.beta_glucosidase, 37, 115)
+    iqs.ariphosphatase.value = biological_lab_report.ariphosphatase
+    iqs.ariphosphatase.soil_class = classify_iqs_part(biological_lab_report.ariphosphatase, 31, 70)
+    iqs.acid_phosphatase.value = biological_lab_report.acid_phosphatase
+    iqs.acid_phosphatase.soil_class = classify_iqs_part(biological_lab_report.acid_phosphatase, 264, 494)
+    iqs.organic_matter.value = biological_lab_report.organic_matter
+    iqs.organic_matter.soil_class = classify_iqs_part(biological_lab_report.organic_matter, 2.5, 5)
     iqs = calculate_iqs(iqs)
     return iqs
 
@@ -94,11 +110,11 @@ def classify_iqs_part(value, min, max):
 
 def calculate_iqs(iqs_object):
     # preprocessing.MinMaxScaler() NÃO SEI COMO NORMATIZAR OS DADOS AINDA
-    cbm = iqs_object.biomass_carbon['value']
-    bg = iqs_object.beta_glucosidase['value']
-    arp = iqs_object.ariphosphatase['value']
-    acp = iqs_object.acid_phosphatase['value']
-    om = iqs_object.organic_matter['value']
+    cbm = iqs_object.biomass_carbon.value
+    bg = iqs_object.beta_glucosidase.value
+    arp = iqs_object.ariphosphatase.value
+    acp = iqs_object.acid_phosphatase.value
+    om = iqs_object.organic_matter.value
     value_iqs = (cbm+bg+arp+acp+om)/(50+10+10+10+20)
     class_iqs = SoilQualityClasses.VERY_LOW
 
@@ -112,8 +128,8 @@ def calculate_iqs(iqs_object):
         class_iqs = SoilQualityClasses.HIGH
     elif (value_iqs >= 0.8):
         class_iqs = SoilQualityClasses.VERY_HIGH
-    iqs_object.iqs['value'] = value_iqs
-    iqs_object.iqs['class'] = class_iqs
+    iqs_object.iqs.value = value_iqs
+    iqs_object.iqs.soil_class = class_iqs
     return iqs_object
 
 
