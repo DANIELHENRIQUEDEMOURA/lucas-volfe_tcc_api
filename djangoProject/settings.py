@@ -103,6 +103,8 @@ REST_FRAMEWORK = {
 }
 
 DATE_INPUT_FORMATS = [
+    'yyyy-MM-dd HH:mm:ss.SSSZ',
+    'yyyy-MM-dd',
     '%d/%m/%Y %H:%i:%s',
     '%d/%m/%Y',
     '%d/%m'

@@ -1,9 +1,12 @@
 """É possível a criação de serializer somente para exibição de campos especificos, relacionando outros modelos"""
+import datetime
+
 from django.contrib.auth.models import User
 from django.conf import settings
 from rest_framework import serializers
 from api.models import Farm, AgriculturalYear, Plot, Grid, SoilAnalysis, SoilSample, Recommendation, \
     ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
+from api.models_choices import PLANTING_TYPE
 from api.validators import func_to_valid_serializer, validate_agricultural_year_period
 
 
@@ -31,12 +34,16 @@ class PlotSerializer(serializers.ModelSerializer):
 
 class AgriculturalYearSerializer(serializers.ModelSerializer):
     plot = PlotSerializer(many=False, read_only=True)
-    planting_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
-    hasvest_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    planting_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, default=None)
+    hasvest_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, default=None)
+    name = serializers.SerializerMethodField()
 
     class Meta:
         model = AgriculturalYear
         fields = '__all__'
+
+    def get_name(self, obj):
+        return dict(PLANTING_TYPE)[obj.planting_type]
 
 
 class GridSerializer(serializers.ModelSerializer):
@@ -63,8 +70,9 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
 
 class PhysicalLabReportSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
-    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
-    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    grid = GridSerializer(many=False, read_only=True)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, default=datetime.datetime.now())
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, default=datetime.datetime.now())
     name = serializers.SerializerMethodField()
 
     class Meta:
@@ -77,6 +85,7 @@ class PhysicalLabReportSerializer(serializers.ModelSerializer):
 
 class BiologicalLabReportSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
+    grid = GridSerializer(many=False, read_only=True)
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     name = serializers.SerializerMethodField()

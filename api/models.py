@@ -28,16 +28,18 @@ class Plot(models.Model):
 
 
 class AgriculturalYear(models.Model):
-    plot = models.ForeignKey(Plot, on_delete=models.CASCADE, null=False)
+    plot = models.ForeignKey(Plot, on_delete=models.CASCADE, null=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     planting_type = models.CharField(choices=PLANTING_TYPE, default=PLANTING_TYPE[0], max_length=20)
     seed = models.CharField(max_length=100, default=None, blank=True, null=True)
     harvested_bags = models.IntegerField(null=True, default=0, blank=True)
-    planting_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
+    planting_date = models.DateTimeField(null=True, default=None, blank=True)
     hasvest_date = models.DateTimeField(null=True, default=None, blank=True)
 
 
 class Grid(models.Model):
-    identifier = models.IntegerField(null=False, default=1)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    identifier = models.CharField(max_length=20, default=None, blank=True)
     plot = models.ForeignKey(Plot, on_delete=models.CASCADE, null=True)
     lat = models.CharField(max_length=20, default=None, blank=True)
     lng = models.CharField(max_length=20, default=None, blank=True)
@@ -46,6 +48,7 @@ class Grid(models.Model):
 
 class PhysicalLabReport(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    grid = models.ForeignKey(Grid, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)
@@ -58,6 +61,7 @@ class PhysicalLabReport(models.Model):
 
 class BiologicalLabReport(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    grid = models.ForeignKey(Grid, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)
@@ -72,6 +76,7 @@ class BiologicalLabReport(models.Model):
 
 class ChemicalLabReport(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    grid = models.ForeignKey(Grid, on_delete=models.CASCADE, null=True)
     analysis_date = models.DateTimeField(null=True, default=None, blank=True)
     register_date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
     name_lab = models.CharField(max_length=100, default=None, null=False)

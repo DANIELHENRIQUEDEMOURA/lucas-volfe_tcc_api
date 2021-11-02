@@ -184,61 +184,62 @@ def npk(grid, analysis):
         'Divide em 2 aplicações, nesse caso, preciso mecher em alguma formula anterior?'
         'Preciso gerar outra formula para aplicar em cobertura?'
 
-
-    'https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 50min'
-    NPK_FORMULAS
-    'ou'
-    'Utilizar fertilizantes matérias primas, T. 8.4 pg 304 / 317 T. 9.1 - 9.2 - 9.5'
-
-
-    'isso deve ser entrada do usuário'
-    'sulfato de amônio      20%'
-    'cloreto de potássio    60%'
-    'POSSO UTILIZAR MAIS DE 1?'
-    TABLE_8_4
-
-    '4-14-8'
-    npk_reference
-
-    '4%N da fórmula'
-    'divide por SA 20% N'
-    'quanto de sulfato estará aplicando?'
-    '4 / 20 * 1000 = 200kg SA'
-    sulphate_source = TABLE_8_4
-    npk_reference[0] / sulphate_source * 1000
-
-    'quanto de potassio?'
-    '8 / 60 * 1000 = 134kg KCl'
-
-    'total: 334kg de AS e KCl'
-
-    'trabalhar com Tonelada'
-    '1000 - 334 = 666kg'
-
-    'escolher fonte de Fósforo, no exemplo super simples 18%'
-    '666 * 18 = 11988 de SS'
-
-    '14 do fósforo: 14000 - 11988 = 2012'
-
-    'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
-    '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
-
-    '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
-    '666 - 9,21 = 656 kg de SS'
-
-    ## == qual quantidade aplicar sem analise? == ##
-
-    'ver se tem diferença entre as fórmulas'
-    'sempre iniciar pelo fosforo a recomendação pq é o mais retido'
-
-    'revisar https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 114min'
-
-
-
-    TABLE_9_1
-
-
-    print('success')
+    return {'npk': npk_reference, 'total_to_apply': n_to_apply}
+    #
+    # 'https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 50min'
+    # NPK_FORMULAS
+    # 'ou'
+    # 'Utilizar fertilizantes matérias primas, T. 8.4 pg 304 / 317 T. 9.1 - 9.2 - 9.5'
+    #
+    #
+    # 'isso deve ser entrada do usuário'
+    # 'sulfato de amônio      20%'
+    # 'cloreto de potássio    60%'
+    # 'POSSO UTILIZAR MAIS DE 1?'
+    # TABLE_8_4
+    #
+    # '4-14-8'
+    # npk_reference
+    #
+    # '4%N da fórmula'
+    # 'divide por SA 20% N'
+    # 'quanto de sulfato estará aplicando?'
+    # '4 / 20 * 1000 = 200kg SA'
+    # sulphate_source = TABLE_8_4
+    # npk_reference[0] / sulphate_source * 1000
+    #
+    # 'quanto de potassio?'
+    # '8 / 60 * 1000 = 134kg KCl'
+    #
+    # 'total: 334kg de AS e KCl'
+    #
+    # 'trabalhar com Tonelada'
+    # '1000 - 334 = 666kg'
+    #
+    # 'escolher fonte de Fósforo, no exemplo super simples 18%'
+    # '666 * 18 = 11988 de SS'
+    #
+    # '14 do fósforo: 14000 - 11988 = 2012'
+    #
+    # 'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
+    # '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
+    #
+    # '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
+    # '666 - 9,21 = 656 kg de SS'
+    #
+    # ## == qual quantidade aplicar sem analise? == ##
+    #
+    # 'ver se tem diferença entre as fórmulas'
+    # 'sempre iniciar pelo fosforo a recomendação pq é o mais retido'
+    #
+    # 'revisar https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 114min'
+    #
+    #
+    #
+    # TABLE_9_1
+    #
+    #
+    # print('success')
 
 
 def organic_fertilizer(grid, analysis):

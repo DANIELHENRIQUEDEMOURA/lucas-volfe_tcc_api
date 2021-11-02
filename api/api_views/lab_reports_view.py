@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
 from django.db.models import Q
-from api.models import BiologicalLabReport, ChemicalLabReport, PhysicalLabReport
+from api.models import BiologicalLabReport, ChemicalLabReport, PhysicalLabReport, Grid
 
 from api.serializer import BiologicalLabReportSerializer, ChemicalLabReportSerializer, PhysicalLabReportSerializer
 
@@ -42,7 +42,7 @@ class PhysicalLabReportsSerializerViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = PhysicalLabReportSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(user=self.request.user)
+        serializer.save(user=self.request.user, grid=Grid.objects.get(id=request.data['grid']['id']))
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
