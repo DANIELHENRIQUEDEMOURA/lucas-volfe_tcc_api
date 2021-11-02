@@ -8,6 +8,7 @@ services:
       - .:/code:Z
     ports:
       - 8000:8000
+      - 8821:8821
     depends_on:
       - db
   db:

@@ -27,7 +27,7 @@ load_dotenv(dotenv_path=dotenv_path)
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-7q^g7l0^$z2=dlemrvf9r+!)%^s+dr&c1ki$^u%r9ms5-0p7d+'
 
-DEBUG = True
+DEBUG = os.getenv('DEBUG') if os.getenv('DEBUG') else False
 
 ALLOWED_HOSTS = ['*']
 CORS_ORIGIN_ALLOW_ALL = True
