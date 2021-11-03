@@ -1,3 +1,5 @@
+import datetime
+
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -5,7 +7,7 @@ from rest_framework.authentication import TokenAuthentication
 from django.db.models import Q
 
 from api.models import Farm, Grid, Plot
-from api.serializer import Grid_Plot_Serializer, GridSerializer
+from api.serializer import Grid_Plot_Serializer, GridSerializer, SoilAnalysisSerializer
 
 
 class GridsViewSet(viewsets.ModelViewSet):
@@ -23,6 +25,13 @@ class GridsViewSet(viewsets.ModelViewSet):
         serializer.save(
             plot=Plot.objects.get(pk=request.data['plot']['id'])
         )
+        soil_analysis = SoilAnalysisSerializer(data={
+            'register_date': datetime.datetime.now(),
+            'grid': serializer.data
+        })
+        soil_analysis.is_valid(raise_exception=True)
+        soil_analysis.save()
+
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
@@ -46,6 +55,17 @@ class GridSearchByNameViewSet(viewsets.ModelViewSet):
         prefetch_pf = Plot.objects.filter(identifier__icontains=term)
         queryset = Grid.objects.filter(Q(Q(identifier__icontains=term)
                     | Q(area_hectare__icontains=term) | Q(plot__in=prefetch_pf)) & filter_user)
+        return queryset
+
+
+class GridSearchByFarmViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = Grid_Plot_Serializer
+
+    def get_queryset(self):
+        term = self.request.GET.get('id', '')
+        queryset = Grid.objects.filter(plot__farm_id=term)
         return queryset
 
 
