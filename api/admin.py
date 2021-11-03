@@ -33,7 +33,7 @@ class Grids(admin.ModelAdmin):
 
 
 class SoilSamples(admin.ModelAdmin):
-    list_display = ('id', 'soil_analysis', 'sample_lat', 'sample_lng', 'accuracy', 'collect_date', 'weight_g')
+    list_display = ('id', 'grid', 'sample_lat', 'sample_lng', 'accuracy', 'collect_date', 'weight_g')
     list_display_links = list_display
     search_fields = list_display
     list_per_page = page_counter

@@ -5,7 +5,7 @@ from rest_framework import routers
 from rest_framework.authtoken.views import obtain_auth_token
 
 from api.api_views.agricultural_year_view import AgriculturalYearSearchByNameViewSet, AgriculturalYearsViewSet, \
-    AgriculturalYearSearchByNameAndUserViewSet
+    AgriculturalYearSearchByUserViewSet
 from api.api_views.farm_view import FarmSearchByNameViewSet, FarmsViewSet
 from api.api_views.plot_view import PlotSearchByNameViewSet, PlotsViewSet
 from api.api_views.grid_view import GridSearchByNameViewSet, GridsViewSet, GridSearchByFarmViewSet
@@ -22,16 +22,16 @@ router = routers.DefaultRouter()
 
 
 # SEARCHERS
-router.register('api/farm/search-farm-by-name', FarmSearchByNameViewSet, basename='Buscar propriedade pelo nome')
-router.register('api/plot/search-plot-by-name', PlotSearchByNameViewSet, basename='Buscar talhão pelo nome')
-router.register('api/agricultural-year/search-agricultural-year-by-name', AgriculturalYearSearchByNameViewSet, basename='Buscar ano agrícola nome')
-router.register('api/agricultural-year/search-by-name', AgriculturalYearSearchByNameAndUserViewSet, basename='Buscar ano agrícola nome')
-router.register('api/grid/search-grid-by-name', GridSearchByNameViewSet, basename='Buscar grid pelo nome')
-router.register('api/grid/search-grid-by-farm', GridSearchByFarmViewSet, basename='Buscar grid pela propriedade')
-router.register('api/soil-analysis/search-soil-analysis-by-name', SoilAnalysesSearchByNameViewSet, basename='Buscar análise do solo pelo nome')
-router.register('api/chemical-lab-report/search-chemical-lab-report-by-name', ChemicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial químico pelo nome')
-router.register('api/physical-lab-report/search-physical-lab-report-by-name', PhysicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial físico pelo nome')
-router.register('api/biological-lab-report/search-biological-lab-report-by-name', BiologicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial biológico pelo nome')
+router.register('api/farm/search-by-name', FarmSearchByNameViewSet, basename='Buscar propriedade pelo nome')
+router.register('api/plot/search-by-name', PlotSearchByNameViewSet, basename='Buscar talhão pelo nome')
+router.register('api/agricultural-year/search-by-name', AgriculturalYearSearchByNameViewSet, basename='Buscar ano agrícola nome')
+router.register('api/agricultural-year/search-by-user', AgriculturalYearSearchByUserViewSet, basename='Buscar ano agrícola nome')
+router.register('api/grid/search-by-name', GridSearchByNameViewSet, basename='Buscar grid pelo nome')
+router.register('api/grid/search-by-farm', GridSearchByFarmViewSet, basename='Buscar grid pela propriedade')
+router.register('api/soil-analysis/search-by-name', SoilAnalysesSearchByNameViewSet, basename='Buscar análise do solo pelo nome')
+router.register('api/chemical-lab-report/search-by-name', ChemicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial químico pelo nome')
+router.register('api/physical-lab-report/search-by-name', PhysicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial físico pelo nome')
+router.register('api/biological-lab-report/search-by-name', BiologicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial biológico pelo nome')
 # APIS
 router.register('api/farm', FarmsViewSet, basename='Propriedade')
 router.register('api/agricultural-year', AgriculturalYearsViewSet, basename='Ano agrícola')

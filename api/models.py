@@ -110,7 +110,7 @@ class SoilAnalysis(models.Model):
 
 
 class SoilSample(models.Model):
-    soil_analysis = models.ForeignKey(SoilAnalysis, on_delete=models.CASCADE, null=True)
+    grid = models.ForeignKey(Grid, on_delete=models.CASCADE, null=True)
     sample_lat = models.CharField(max_length=20, default=None, blank=True)
     sample_lng = models.CharField(max_length=20, default=None, blank=True)
     accuracy = models.CharField(max_length=20, default=None, blank=True)
