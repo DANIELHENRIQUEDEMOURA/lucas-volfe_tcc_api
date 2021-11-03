@@ -45,12 +45,14 @@ def get_user_filter_soil_sample(user_auth):
     return Q(soil_analysis__in=prefetch_sa)
 
 
-class GenerateRecommendationsViewSet(viewsets.ModelViewSet):
+class OrganicRecommendationsViewSet(viewsets.ModelViewSet):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
     serializer_class = RecommendationSerializer
     http_method_names = ['get', 'post', 'head', 'delete']
 
-    def retrieve(self, request, *args, **kwargs):
-        soil_analysis = SoilAnalysis.objects.get(pk=kwargs['pk'])
+    def create(self, request, *args, **kwargs):
+        soil_analysis = SoilAnalysis.objects.get(pk=request.data['soilAnalysisId'])
         npk = FertilizingService().generate_npk(soil_analysis)
+
+        return Response(npk, status=status.HTTP_200_OK)

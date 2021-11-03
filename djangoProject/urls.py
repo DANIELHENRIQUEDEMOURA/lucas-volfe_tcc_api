@@ -11,7 +11,7 @@ from api.api_views.plot_view import PlotSearchByNameViewSet, PlotsViewSet
 from api.api_views.grid_view import GridSearchByNameViewSet, GridsViewSet, GridSearchByFarmViewSet
 from api.api_views.soil_sample_view import SoilSamplesViewSet
 from api.api_views.soil_analysis_view import SoilAnalysesSearchByNameViewSet, SoilAnalysesViewSet
-from api.api_views.recommendation_view import RecommendationsViewSet, GenerateRecommendationsViewSet
+from api.api_views.recommendation_view import RecommendationsViewSet, OrganicRecommendationsViewSet
 from api.api_views.lab_reports_view import ChemicalLabReportsSerializerViewSet, \
     PhysicalLabReportsSerializerViewSet, BiologicalLabReportsSerializerViewSet, \
     ChemicalLabReportSearchByNameViewSet, PhysicalLabReportSearchByNameViewSet, BiologicalLabReportSearchByNameViewSet
@@ -21,7 +21,6 @@ from api.views import RegisterViewSet
 router = routers.DefaultRouter()
 
 
-router.register('api/grid/recommendation', GenerateRecommendationsViewSet, basename='Buscar recomendação')
 # SEARCHERS
 router.register('api/farm/search-farm-by-name', FarmSearchByNameViewSet, basename='Buscar propriedade pelo nome')
 router.register('api/plot/search-plot-by-name', PlotSearchByNameViewSet, basename='Buscar talhão pelo nome')
@@ -44,6 +43,7 @@ router.register('api/biological-lab-report', BiologicalLabReportsSerializerViewS
 router.register('api/soil-analysis', SoilAnalysesViewSet, basename='Amostra de Solo')
 router.register('api/soil-sample', SoilSamplesViewSet, basename='Amostra de Solo')
 router.register('api/recommendation', RecommendationsViewSet, basename='Recomendação')
+router.register('api/organic-recommendation', OrganicRecommendationsViewSet, basename='Recomendação orgânica')
 
 # PARA AS .as_view()
 # {'get': 'METHOD NAME'}
