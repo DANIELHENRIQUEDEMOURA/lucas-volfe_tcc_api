@@ -11,7 +11,8 @@ from api.api_views.plot_view import PlotSearchByNameViewSet, PlotsViewSet
 from api.api_views.grid_view import GridSearchByNameViewSet, GridsViewSet, GridSearchByFarmViewSet
 from api.api_views.soil_sample_view import SoilSamplesViewSet
 from api.api_views.soil_analysis_view import SoilAnalysesSearchByNameViewSet, SoilAnalysesViewSet
-from api.api_views.recommendation_view import RecommendationsViewSet, OrganicRecommendationsViewSet
+from api.api_views.recommendation_view import RecommendationsViewSet, OrganicRecommendationsViewSet, \
+    MineralRecommendationsViewSet
 from api.api_views.lab_reports_view import ChemicalLabReportsSerializerViewSet, \
     PhysicalLabReportsSerializerViewSet, BiologicalLabReportsSerializerViewSet, \
     ChemicalLabReportSearchByNameViewSet, PhysicalLabReportSearchByNameViewSet, \
@@ -49,6 +50,7 @@ router.register('api/soil-analysis', SoilAnalysesViewSet, basename='Amostra de S
 router.register('api/soil-sample', SoilSamplesViewSet, basename='Amostra de Solo')
 router.register('api/recommendation', RecommendationsViewSet, basename='Recomendação')
 router.register('api/organic-recommendation', OrganicRecommendationsViewSet, basename='Recomendação orgânica')
+router.register('api/mineral-recommendation', MineralRecommendationsViewSet, basename='Recomendação orgânica')
 
 # PARA AS .as_view()
 # {'get': 'METHOD NAME'}
