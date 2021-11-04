@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
 
-from api.models import Plot, Farm
-from api.serializer import Plot_Farm_Serializer, PlotSerializer
+from api.models import AgriculturalYear, Plot, Farm
+from api.serializer import AgriculturalYearSerializer, Plot_Farm_Serializer, PlotSerializer
 
 
 class PlotsViewSet(viewsets.ModelViewSet):
@@ -23,6 +23,7 @@ class PlotsViewSet(viewsets.ModelViewSet):
         serializer.save(
             farm=Farm.objects.get(pk=request.data['farm']['id'])
         )
+        update_agricultural_year(request.data['agricultural_year']['id'], serializer.instance, **kwargs)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
@@ -52,4 +53,13 @@ class PlotSearchByNameViewSet(viewsets.ModelViewSet):
 def get_user_filter_plot(user_auth):
     prefetch_f = Farm.objects.filter(user=user_auth)
     return Q(farm__in=prefetch_f)
+
+
+def update_agricultural_year(id, plot_instance, **kwargs):
+    partial = kwargs.pop('partial', False)
+    agricultural_year = AgriculturalYear.objects.get(pk=id)
+    agricultural_year.plot=plot_instance
+    ay_serializer = AgriculturalYearSerializer(agricultural_year, data=agricultural_year.__dict__, partial=partial)
+    ay_serializer.is_valid(raise_exception=True)
+    ay_serializer.update(agricultural_year, ay_serializer.validated_data)
 

@@ -99,11 +99,11 @@ def prepare_soil_texture(physical_lab_report):
 def classify_iqs_part(value, min, max):
     return_class = SoilQualityClasses.LOW
 
-    if (value < min):
+    if (float(value) < float(min)):
         return_class = SoilQualityClasses.LOW
-    elif (value >= min & value <= max):
+    elif ((float(value) >= float(min)) & (float(value) <= float(max))):
         return_class = SoilQualityClasses.MEDIUM
-    elif (value > max):
+    elif (float(value) > float(max)):
         return_class = SoilQualityClasses.HIGH
     return return_class
 
@@ -120,11 +120,11 @@ def calculate_iqs(iqs_object):
 
     if (value_iqs < 0.2):
         class_iqs = SoilQualityClasses.VERY_LOW
-    elif (value_iqs >= 0.2 & value_iqs < 0.4):
+    elif ((value_iqs >= 0.2) & (value_iqs < 0.4)):
         class_iqs = SoilQualityClasses.LOW
-    elif (value_iqs >= 0.4 & value_iqs < 0.6):
+    elif ((value_iqs >= 0.4) & (value_iqs < 0.6)):
         class_iqs = SoilQualityClasses.MEDIUM
-    elif (value_iqs >= 0.6 & value_iqs < 0.8):
+    elif ((value_iqs >= 0.6) & (value_iqs < 0.8)):
         class_iqs = SoilQualityClasses.HIGH
     elif (value_iqs >= 0.8):
         class_iqs = SoilQualityClasses.VERY_HIGH

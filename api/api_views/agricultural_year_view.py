@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 
 from api.models import AgriculturalYear, Farm, Plot
-from api.serializer import AgriculturalYear_Plot_Serializer, AgriculturalYearSerializer, Plot_Farm_Serializer
+from api.serializer import AgriculturalYear_Plot_Serializer, AgriculturalYear_User_Serializer, AgriculturalYearSerializer, Plot_Farm_Serializer
 
 
 class AgriculturalYearsViewSet(viewsets.ModelViewSet):
@@ -57,13 +57,12 @@ def get_user_filter_agricultural_year(user_auth):
     return Q(plot__in=prefetch_p)
 
 
-class AgriculturalYearSearchByNameAndUserViewSet(viewsets.ModelViewSet):
+class AgriculturalYearSearchByUserViewSet(viewsets.ModelViewSet):
     authentication_classes = (TokenAuthentication,)
     permission_classes = (IsAuthenticated,)
-    serializer_class = AgriculturalYear_Plot_Serializer
+    serializer_class = AgriculturalYear_User_Serializer
 
     def get_queryset(self):
         term = self.request.GET.get('searchTerm', '')
-        filter_user = get_user_filter_agricultural_year(self.request.user)
-        queryset = AgriculturalYear.objects.filter(filter_user)
+        queryset = AgriculturalYear.objects.filter(user=self.request.user)
         return queryset

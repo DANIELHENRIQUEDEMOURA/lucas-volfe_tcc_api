@@ -112,7 +112,7 @@ class SoilAnalysisSerializer(serializers.ModelSerializer):
 
 
 class SoilSampleSerializer(serializers.ModelSerializer):
-    soil_analysis = SoilAnalysisSerializer(many=False, read_only=True)
+    grid = GridSerializer(many=False, read_only=True)
     date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
 
     class Meta:
@@ -152,6 +152,17 @@ class AgriculturalYear_Plot_Serializer(serializers.ModelSerializer):
 
     def get_name(self, obj):
         return obj.plot.identifier+' - '+obj.plot.farm.name+' - '+obj.seed+' - '+obj.planting_date.strftime('%d/%m/%Y')
+
+
+class AgriculturalYear_User_Serializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AgriculturalYear
+        fields = '__all__'
+
+    def get_name(self, obj):
+        return obj.seed+' - '+obj.planting_date.strftime('%d/%m/%Y')
 
 
 class Grid_Plot_Serializer(serializers.ModelSerializer):

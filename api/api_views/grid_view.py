@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
 from django.db.models import Q
 
-from api.models import Farm, Grid, Plot
+from api.models import AgriculturalYear, Farm, Grid, Plot
 from api.serializer import Grid_Plot_Serializer, GridSerializer, SoilAnalysisSerializer
 
 
@@ -23,15 +23,10 @@ class GridsViewSet(viewsets.ModelViewSet):
         serializer = GridSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(
+            user=self.request.user,
             plot=Plot.objects.get(pk=request.data['plot']['id'])
         )
-        soil_analysis = SoilAnalysisSerializer(data={
-            'register_date': datetime.datetime.now(),
-            'grid': serializer.data
-        })
-        soil_analysis.is_valid(raise_exception=True)
-        soil_analysis.save()
-
+        create_soil_analysis(serializer.instance)
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
@@ -73,4 +68,15 @@ def get_user_filter_grid(user_auth):
     prefetch_f = Farm.objects.filter(user=user_auth)
     prefetch_p = Plot.objects.filter(farm__in=prefetch_f)
     return Q(plot__in=prefetch_p)
+
+
+def create_soil_analysis(grid_instance):
+    soil_analysis = SoilAnalysisSerializer(data={
+        'register_date': datetime.datetime.now()
+    })
+    soil_analysis.is_valid(raise_exception=True)
+    soil_analysis.save(
+        grid=grid_instance,
+        agricultural_year=AgriculturalYear.objects.get(plot=grid_instance.plot)
+    )
 
