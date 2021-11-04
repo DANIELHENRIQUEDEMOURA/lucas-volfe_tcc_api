@@ -14,7 +14,9 @@ from api.api_views.soil_analysis_view import SoilAnalysesSearchByNameViewSet, So
 from api.api_views.recommendation_view import RecommendationsViewSet, OrganicRecommendationsViewSet
 from api.api_views.lab_reports_view import ChemicalLabReportsSerializerViewSet, \
     PhysicalLabReportsSerializerViewSet, BiologicalLabReportsSerializerViewSet, \
-    ChemicalLabReportSearchByNameViewSet, PhysicalLabReportSearchByNameViewSet, BiologicalLabReportSearchByNameViewSet
+    ChemicalLabReportSearchByNameViewSet, PhysicalLabReportSearchByNameViewSet, \
+    BiologicalLabReportSearchByNameViewSet, ChemicalLabReportSearchByGridViewSet, \
+    PhysicalLabReportSearchByGridViewSet, BiologicalLabReportSearchByGridViewSet
 
 from api.views import RegisterViewSet
 
@@ -32,6 +34,9 @@ router.register('api/soil-analysis/search-by-name', SoilAnalysesSearchByNameView
 router.register('api/chemical-lab-report/search-by-name', ChemicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial químico pelo nome')
 router.register('api/physical-lab-report/search-by-name', PhysicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial físico pelo nome')
 router.register('api/biological-lab-report/search-by-name', BiologicalLabReportSearchByNameViewSet, basename='Buscar relatório laboratorial biológico pelo nome')
+router.register('api/chemical-lab-report/search-by-grid', ChemicalLabReportSearchByGridViewSet, basename='Buscar relatório laboratorial químico pela grid')
+router.register('api/physical-lab-report/search-by-grid', PhysicalLabReportSearchByGridViewSet, basename='Buscar relatório laboratorial físico pela grid')
+router.register('api/biological-lab-report/search-by-grid', BiologicalLabReportSearchByGridViewSet, basename='Buscar relatório laboratorial biológico pela grid')
 # APIS
 router.register('api/farm', FarmsViewSet, basename='Propriedade')
 router.register('api/agricultural-year', AgriculturalYearsViewSet, basename='Ano agrícola')

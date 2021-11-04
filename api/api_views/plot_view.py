@@ -23,7 +23,7 @@ class PlotsViewSet(viewsets.ModelViewSet):
         serializer.save(
             farm=Farm.objects.get(pk=request.data['farm']['id'])
         )
-        update_agricultural_year(request.data['agricultural_year']['id'], serializer.instance)
+        update_agricultural_year(request.data['agricultural_year']['id'], serializer.instance, **kwargs)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
@@ -55,11 +55,11 @@ def get_user_filter_plot(user_auth):
     return Q(farm__in=prefetch_f)
 
 
-def update_agricultural_year(id, plot_instance):
+def update_agricultural_year(id, plot_instance, **kwargs):
+    partial = kwargs.pop('partial', False)
     agricultural_year = AgriculturalYear.objects.get(pk=id)
-    ay_serializer = AgriculturalYearSerializer(data=agricultural_year.__dict__)
+    agricultural_year.plot=plot_instance
+    ay_serializer = AgriculturalYearSerializer(agricultural_year, data=agricultural_year.__dict__, partial=partial)
     ay_serializer.is_valid(raise_exception=True)
-    ay_serializer.save(
-        plot=plot_instance
-    )
+    ay_serializer.update(agricultural_year, ay_serializer.validated_data)
 

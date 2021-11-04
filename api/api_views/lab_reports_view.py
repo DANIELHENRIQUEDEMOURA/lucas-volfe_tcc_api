@@ -115,3 +115,34 @@ class BiologicalLabReportSearchByNameViewSet(viewsets.ModelViewSet):
                     & Q(user=self.request.user))
         return queryset
 
+class ChemicalLabReportSearchByGridViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = ChemicalLabReportSerializer
+
+    def get_queryset(self):
+        term = self.request.GET.get('id', '')
+        queryset = ChemicalLabReport.objects.filter(grid=term)
+        return queryset
+
+
+class PhysicalLabReportSearchByGridViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = PhysicalLabReportSerializer
+
+    def get_queryset(self):
+        term = self.request.GET.get('id', '')
+        queryset = PhysicalLabReport.objects.filter(grid=term)
+        return queryset
+
+
+class BiologicalLabReportSearchByGridViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = BiologicalLabReportSerializer
+
+    def get_queryset(self):
+        term = self.request.GET.get('id', '')
+        queryset = BiologicalLabReport.objects.filter(grid=term)
+        return queryset
