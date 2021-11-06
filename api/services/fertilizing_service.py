@@ -2,6 +2,8 @@ import math, json
 
 from rest_framework import status
 from rest_framework.response import Response
+
+from api.models import SoilAnalysis
 from api.serializer import RecommendationSerializer, ChemicalLabReportSerializer, FarmSerializer, GridSerializer, \
     PlotSerializer
 from api.tables.cultures.nitrogen_6_1_14 import NITROGEN_6_1_14
@@ -28,6 +30,7 @@ class FertilizingService():
         npk_reference, n_to_apply = npk(plot, chemical_lab_report)
 
         ret = {
+            'chemical_lab_report': chemical_lab_report,
             'liming': {
                 'limestone_type': limestone_type,
                 'total_lime_to_apply_tn_hac': total_lime_to_apply_tn_hac
@@ -39,6 +42,13 @@ class FertilizingService():
         }
 
         return ret
+
+    def generate_mineral_fertilizer(self, request):
+        soil_analysis = SoilAnalysis.objects.get(pk=request.data['soilAnalysisId'])
+        npk = self.generate_npk(soil_analysis)
+        npk['mineral'] = mineral_fertilizer(npk, request.data)
+        return npk
+
 
 
 # REFERENCIA PARA O FUTURO
@@ -184,20 +194,19 @@ def npk(plot, analysis):
     return npk_reference, n_to_apply
 
 
-def mineral_fertilizer(npk):
-    npk
+def mineral_fertilizer(npk, filters):
     # 'https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 50min'
-    # NPK_FORMULAS
-    # 'ou'
     # 'Utilizar fertilizantes matérias primas, T. 8.4 pg 304 / 317 T. 9.1 - 9.2 - 9.5'
-    #
-    #
+
     # 'isso deve ser entrada do usuário'
     # 'sulfato de amônio      20%'
     # 'cloreto de potássio    60%'
     # 'POSSO UTILIZAR MAIS DE 1?'
-    # TABLE_8_4
-    fertilizer_type = TABLE_8_4
+
+    nitrogen_minimum_guarantee = TABLE_8_4['nitrogen'][filters['nitrogen']]['minimum_guarantee']
+    phosphate_minimum_guarantee = TABLE_8_4['phosphate'][filters['phosphate']]['minimum_guarantee']
+    potash_minimum_guarantee = TABLE_8_4['potash'][filters['potash']]['minimum_guarantee']
+
     # '4-14-8'
     # npk_reference
     #
@@ -207,10 +216,13 @@ def mineral_fertilizer(npk):
     # '4 / 20 * 1000 = 200kg SA'
     # sulphate_source = TABLE_8_4
     # npk_reference[0] / sulphate_source * 1000
-    #
+
+    n_to_apply = npk['npk']['formule'][0] / nitrogen_minimum_guarantee * 1000
+
     # 'quanto de potassio?'
     # '8 / 60 * 1000 = 134kg KCl'
-    #
+    k_to_apply = npk['npk']['formule'][2] / potash_minimum_guarantee * 1000
+
     # 'total: 334kg de AS e KCl'
     #
     # 'trabalhar com Tonelada'
@@ -220,22 +232,28 @@ def mineral_fertilizer(npk):
     # '666 * 18 = 11988 de SS'
     #
     # '14 do fósforo: 14000 - 11988 = 2012'
-    #
+    p_to_apply = (npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)
+
     # 'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
     # '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
     #
     # '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
     # '666 - 9,21 = 656 kg de SS'
     #
+
+    return {
+        'n': {filters['nitrogen']: round(n_to_apply, 2)},
+        'p': {filters['phosphate']: round(p_to_apply, 2)},
+        'k': {filters['potash']: round(k_to_apply, 2)}
+    }
+
     # ## == qual quantidade aplicar sem analise? == ##
     #
     # 'ver se tem diferença entre as fórmulas'
     # 'sempre iniciar pelo fosforo a recomendação pq é o mais retido'
     #
     # 'revisar https://drive.google.com/drive/u/0/folders/1fICMBOsv3dj-4xiSSxd9lTd4dkCiiE2O - 2021-6-14 114min'
-    #
-    #
-    #
+
     # TABLE_9_1
     #
     #
@@ -247,7 +265,6 @@ def organic_fertilizer(plot, npk):
 
     TABLE_9_1 = 'tipo a ser aplicado'
     organic_fertilizer_type = 'chicken_bed'
-
 
     npk_reference = (9, 33, 12)
     recommended_dose = 350

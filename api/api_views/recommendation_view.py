@@ -56,3 +56,15 @@ class OrganicRecommendationsViewSet(viewsets.ModelViewSet):
         npk = FertilizingService().generate_npk(soil_analysis)
 
         return Response(npk, status=status.HTTP_200_OK)
+
+
+class MineralRecommendationsViewSet(viewsets.ModelViewSet):
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (IsAuthenticated,)
+    serializer_class = RecommendationSerializer
+    http_method_names = ['get', 'post', 'head', 'delete']
+
+    def create(self, request, *args, **kwargs):
+        ret = FertilizingService().generate_mineral_fertilizer(request)
+
+        return Response(ret, status=status.HTTP_200_OK)
