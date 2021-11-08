@@ -25,32 +25,32 @@ TABLE_8_4 = {
     },
     'phosphate': {
         'single_superphosphate': {
-            'minimum_guarantee': 15,
+            'minimum_guarantee': 18,
             'comments': {
                 'ca': 18,
                 's': 10
             }
         },
         'triple_superphosphate': {
-            'minimum_guarantee': 36,
+            'minimum_guarantee': 41,
             'comments': {
                 'ca': 10
             }
         },
         'monoammonium_phosphate_map': {
-            'minimum_guarantee': 44,
+            'minimum_guarantee': 48,
             'comments': {
                 'n': 9
             }
         },
         'diammonium_phosphate_dap': {
-            'minimum_guarantee': 38,
+            'minimum_guarantee': 45,
             'comments': {
                 'n': 17
             }
         },
         'partially_acidulated_rock_phosphate': {
-            'minimum_guarantee': 5,
+            'minimum_guarantee': 9,
             'comments': {
                 'ca': 21.5,
                 's': 3,
@@ -58,20 +58,20 @@ TABLE_8_4 = {
             }
         },
         'magnesium_thermophosphate': {
-            'minimum_guarantee': -1,
+            'minimum_guarantee': 17,
             'comments': {
                 'ca': 18,
                 'mg': 7
             }
         },
         'rock_phosphate': {
-            'minimum_guarantee': -1,
+            'minimum_guarantee': 4,
             'comments': {
                 'ca': 23.5,
             }
         },
         'reactive_rock_phosphate': {
-            'minimum_guarantee': -1,
+            'minimum_guarantee': 9,
             'comments': {
                 'ca': 31,
             }

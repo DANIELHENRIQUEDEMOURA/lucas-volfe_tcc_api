@@ -29,8 +29,14 @@ class FertilizingService():
         limestone_type, total_lime_to_apply_tn_hac = liming(plot, chemical_lab_report)
         npk_reference, n_to_apply = npk(plot, chemical_lab_report)
 
+        clay_class = TABLE_6_1['clay'](analysis.chemical_lab_report.clay)
+
         ret = {
             'chemical_lab_report': chemical_lab_report,
+            'potassium_class': TABLE_6_9(analysis.chemical_lab_report.ctc_dm_3, analysis.chemical_lab_report.k_mg_l),
+            'phosphor_class': TABLE_6_4[clay_class](analysis.chemical_lab_report.p_mg_l),
+            'clay_class': clay_class,
+            'organic_matter_class': NITROGEN_6_1_14['organic_matter_classifier'](analysis.chemical_lab_report.organic_matter),
             'liming': {
                 'limestone_type': limestone_type,
                 'total_lime_to_apply_tn_hac': total_lime_to_apply_tn_hac
@@ -232,14 +238,20 @@ def mineral_fertilizer(npk, filters):
     # '666 * 18 = 11988 de SS'
     #
     # '14 do fósforo: 14000 - 11988 = 2012'
-    p_to_apply = (npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)
-
     # 'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
     # '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
-    #
+    # p_to_apply = ((npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)) / phosphate_minimum_guarantee
+
+    diference_to_apply = (1000 - (n_to_apply+k_to_apply))
+    total_to_apply = (npk['npk']['formule'][1] * 1000) - diference_to_apply * phosphate_minimum_guarantee
+    if total_to_apply > 0:
+        p_to_apply = total_to_apply / phosphate_minimum_guarantee
+
+    p_to_apply = diference_to_apply
+
+    # p_to_apply = ((npk['npk']['formule'][1] * 1000) - (k_to_apply * phosphate_minimum_guarantee)) / phosphate_minimum_guarantee
     # '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
     # '666 - 9,21 = 656 kg de SS'
-    #
 
     return {
         'n': {filters['nitrogen']: round(n_to_apply, 2)},
