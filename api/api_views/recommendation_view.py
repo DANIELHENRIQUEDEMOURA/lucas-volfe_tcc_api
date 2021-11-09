@@ -52,10 +52,9 @@ class OrganicRecommendationsViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'post', 'head', 'delete']
 
     def create(self, request, *args, **kwargs):
-        soil_analysis = SoilAnalysis.objects.get(pk=request.data['soilAnalysisId'])
-        npk = FertilizingService().generate_npk(soil_analysis)
+        ret = FertilizingService().generate_organic_fertilizer(request)
 
-        return Response(npk, status=status.HTTP_200_OK)
+        return Response(ret, status=status.HTTP_200_OK)
 
 
 class MineralRecommendationsViewSet(viewsets.ModelViewSet):
@@ -66,5 +65,4 @@ class MineralRecommendationsViewSet(viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         ret = FertilizingService().generate_mineral_fertilizer(request)
-
         return Response(ret, status=status.HTTP_200_OK)
