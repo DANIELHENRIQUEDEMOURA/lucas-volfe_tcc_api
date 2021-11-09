@@ -37,7 +37,8 @@ class FertilizingService():
             'potassium_class': TABLE_6_9(analysis.chemical_lab_report.ctc_dm_3, analysis.chemical_lab_report.k_mg_l),
             'phosphor_class': TABLE_6_4[clay_class](analysis.chemical_lab_report.p_mg_l),
             'clay_class': clay_class,
-            'organic_matter_class': NITROGEN_6_1_14['organic_matter_classifier'](analysis.chemical_lab_report.organic_matter),
+            'organic_matter_class': NITROGEN_6_1_14['organic_matter_classifier'](
+                analysis.chemical_lab_report.organic_matter),
             'liming': {
                 'limestone_type': limestone_type,
                 'total_lime_to_apply_tn_hac': total_lime_to_apply_tn_hac
@@ -64,7 +65,6 @@ class FertilizingService():
         struct = json.loads(data)[0]['fields']
         struct['organic_fertilizer'] = organic_fertilizer(recommendation, request.data)
         return struct
-
 
 
 # REFERENCIA PARA O FUTURO
@@ -252,7 +252,7 @@ def mineral_fertilizer(npk, filters):
     # '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
     # p_to_apply = ((npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)) / phosphate_minimum_guarantee
 
-    diference_to_apply = (1000 - (n_to_apply+k_to_apply))
+    diference_to_apply = (1000 - (n_to_apply + k_to_apply))
     total_to_apply = (npk['npk']['formule'][1] * 1000) - diference_to_apply * phosphate_minimum_guarantee
     if total_to_apply > 0:
         p_to_apply = total_to_apply / phosphate_minimum_guarantee
@@ -285,6 +285,27 @@ def mineral_fertilizer(npk, filters):
 def organic_fertilizer(recommendation, request):
     # vzt-mwpd-faa (2021-09-15 at 17:04 GMT-7)
 
+    def convert_index_table1_to_table95(organic_fertilizer_type):
+        if organic_fertilizer_type in TABLE_9_5.keys():
+            return organic_fertilizer_type
+        elif organic_fertilizer_type == 'chicken_bed_3_4_lots' or \
+                organic_fertilizer_type == 'chicken_bed_5_6_lots' or \
+                organic_fertilizer_type == 'chicken_bed_7_8_lots' or \
+                organic_fertilizer_type == 'turkey_bed_2_lots' or \
+                organic_fertilizer_type == 'laying_bed':
+            return 'chicken_bed'
+
+        elif organic_fertilizer_type == 'bunk_pig_bed' or \
+                organic_fertilizer_type == 'swine_manure_compound':
+            return 'bunk_bed_and_pig_wishing_compound'
+
+        elif organic_fertilizer_type == 'compost_of_urban_waste' or \
+                organic_fertilizer_type == 'sewage_sludge':
+            return 'sewage_sludge_and_garbage_compost'
+
+        else:
+            return 'other_organic_waste'
+
     organic_fertilizer_type = request['organic_fertilizer_type']
 
     npk_reference = recommendation.npk['npk']['formule']
@@ -299,9 +320,12 @@ def organic_fertilizer(recommendation, request):
     p_in_npk_reference = npk_reference[1] * recommended_dose / 100
     k_in_npk_reference = npk_reference[2] * recommended_dose / 100
 
-    efficiency_index_n = TABLE_9_5[organic_fertilizer_type]['n'][recommendation.soil_analysis.grid.plot.first_or_second_planting]
-    efficiency_index_p = TABLE_9_5[organic_fertilizer_type]['p'][recommendation.soil_analysis.grid.plot.first_or_second_planting]
-    efficiency_index_k = TABLE_9_5[organic_fertilizer_type]['k'][recommendation.soil_analysis.grid.plot.first_or_second_planting]
+    efficiency_index_n = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['n'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting]
+    efficiency_index_p = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['p'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting]
+    efficiency_index_k = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['k'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
 
     # Adubo sólido
     # K é disponibilizado 100% sempre no primeiro cultivo

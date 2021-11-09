@@ -20,12 +20,12 @@ TABLE_9_5 = {
         'p': {1: 0.8, 2: 0.2},
         'k': {1: 1, 2: None},
     },
-    'solid_swine_waste': {
+    'pig_liquid_waste': {
         'n': {1: 0.8, 2: None},
         'p': {1: 0.9, 2: 0.1},
         'k': {1: 1, 2: None},
     },
-    'solid_bovine_waste': {
+    'bovine_liquid_waste': {
         'n': {1: 0.5, 2: 0.2},
         'p': {1: 0.8, 2: 0.2},
         'k': {1: 1, 2: None},
