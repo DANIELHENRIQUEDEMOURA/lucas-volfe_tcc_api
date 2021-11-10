@@ -321,21 +321,35 @@ def organic_fertilizer(recommendation, request):
     k_in_npk_reference = npk_reference[2] * recommended_dose / 100
 
     efficiency_index_n = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['n'][
-        recommendation.soil_analysis.grid.plot.first_or_second_planting]
-    efficiency_index_p = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['p'][
-        recommendation.soil_analysis.grid.plot.first_or_second_planting]
-    efficiency_index_k = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['k'][
         recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
+    efficiency_index_p = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['p'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
+    efficiency_index_k = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['k'][
+                             recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
 
     # Adubo sólido
     # K é disponibilizado 100% sempre no primeiro cultivo
-    a = ((dry_matter / 100) * (k2o_dry_matter / 100) * efficiency_index_k) / k_in_npk_reference
+    b = dry_matter / 100
+    c_k2o = k2o_dry_matter / 100
+    c_p2o5 = p2o5_dry_matter / 100
+    c_n = n_dry_matter / 100
 
-    # Adubo líquido
-    # a = (dry_matter / 100 * d) / k_in_npk_reference
 
-    qd_n = a * (dry_matter / 100) * (n_dry_matter / 100) * efficiency_index_n
-    qd_p = a * (dry_matter / 100) * (p2o5_dry_matter / 100) * efficiency_index_p
+    if 'liquid' in organic_fertilizer_type:
+        # A=QD/(C*D)
+        qd_k = k_in_npk_reference / (c_k2o * efficiency_index_k)
+        qd_n = n_in_npk_reference / (c_n * efficiency_index_n)
+        qd_p = p_in_npk_reference / (c_p2o5 * efficiency_index_p)
+    else:
+        # A=QD/((B/100)*(C/100)*D)
+        qd_k = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        qd_n = p_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        qd_p = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        # qd_n = qd_k * (b * c_n) * efficiency_index_n
+        # qd_p = qd_k * (b * c_p2o5) * efficiency_index_p
 
-    TABLE_9_2 = 1
-    return 1
+    return {
+        "qd_k": round(qd_k, 2),
+        "qd_n": round(qd_n, 2),
+        "qd_p": round(qd_p, 2)
+    }
