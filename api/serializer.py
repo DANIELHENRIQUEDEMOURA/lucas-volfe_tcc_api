@@ -6,7 +6,7 @@ from django.conf import settings
 from rest_framework import serializers
 from api.models import Farm, AgriculturalYear, Plot, Grid, SoilAnalysis, SoilSample, Recommendation, \
     ChemicalLabReport, PhysicalLabReport, BiologicalLabReport
-from api.models_choices import PLANTING_TYPE
+from api.models_choices import PLANTING_TYPE, CULTURE_TO_BE_IMPLEMENTED
 from api.validators import func_to_valid_serializer, validate_agricultural_year_period
 
 
@@ -162,7 +162,10 @@ class AgriculturalYear_User_Serializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_name(self, obj):
-        return obj.seed+' - '+obj.planting_date.strftime('%d/%m/%Y')
+        d = None
+        if obj.planting_date is not None:
+            d = obj.planting_date.strftime('%d/%m/%Y')
+        return f"{dict(PLANTING_TYPE)[obj.planting_type]} {dict(CULTURE_TO_BE_IMPLEMENTED)[obj.seed]} {d if d else ''}"
 
 
 class Grid_Plot_Serializer(serializers.ModelSerializer):

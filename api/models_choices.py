@@ -40,6 +40,12 @@ FIRST_OR_SECOND_PLANTING = (
 )
 
 PLANTING_TYPE = (
-    ('harvest', 'Safra'),
-    ('off-season', 'Safrinha')
+    ('harvest_20_21', 'Safra 20/21'),
+    ('off-season_20_21', 'Safrinha 20/21'),
+    ('harvest_21_22', 'Safra 21/22'),
+    ('off-season_21_22', 'Safrinha 21/22'),
+    ('harvest_22_23', 'Safra 22/23'),
+    ('off-season_22_23', 'Safrinha 22/23'),
+    ('harvest_24_25', 'Safra 24/25'),
+    ('off-season_24_25', 'Safrinha 24/25'),
 )
