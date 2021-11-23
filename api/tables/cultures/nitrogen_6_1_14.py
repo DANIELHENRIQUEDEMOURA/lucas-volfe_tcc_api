@@ -47,6 +47,7 @@ def _grass_classifier(organic_matter: float, yield_expectation_kg: int, plant_de
 
 
 NITROGEN_6_1_14 = {
+    'organic_matter_classifier': _organic_matter_classifier,
     "grass": _grass_classifier,
     "consortium": {},
     "legume": {}

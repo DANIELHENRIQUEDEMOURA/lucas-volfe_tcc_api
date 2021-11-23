@@ -2,8 +2,9 @@ import math, json
 
 from rest_framework import status
 from rest_framework.response import Response
+from django.core import serializers
 
-from api.models import SoilAnalysis
+from api.models import SoilAnalysis, Recommendation, Plot
 from api.serializer import RecommendationSerializer, ChemicalLabReportSerializer, FarmSerializer, GridSerializer, \
     PlotSerializer
 from api.tables.cultures.nitrogen_6_1_14 import NITROGEN_6_1_14
@@ -29,8 +30,15 @@ class FertilizingService():
         limestone_type, total_lime_to_apply_tn_hac = liming(plot, chemical_lab_report)
         npk_reference, n_to_apply = npk(plot, chemical_lab_report)
 
+        clay_class = TABLE_6_1['clay'](analysis.chemical_lab_report.clay)
+
         ret = {
             'chemical_lab_report': chemical_lab_report,
+            'potassium_class': TABLE_6_9(analysis.chemical_lab_report.ctc_dm_3, analysis.chemical_lab_report.k_mg_l),
+            'phosphor_class': TABLE_6_4[clay_class](analysis.chemical_lab_report.p_mg_l),
+            'clay_class': clay_class,
+            'organic_matter_class': NITROGEN_6_1_14['organic_matter_classifier'](
+                analysis.chemical_lab_report.organic_matter),
             'liming': {
                 'limestone_type': limestone_type,
                 'total_lime_to_apply_tn_hac': total_lime_to_apply_tn_hac
@@ -44,11 +52,19 @@ class FertilizingService():
         return ret
 
     def generate_mineral_fertilizer(self, request):
-        soil_analysis = SoilAnalysis.objects.get(pk=request.data['soilAnalysisId'])
-        npk = self.generate_npk(soil_analysis)
-        npk['mineral'] = mineral_fertilizer(npk, request.data)
-        return npk
+        recommendation = Recommendation.objects.get(pk=request.data['recommendationId'])
 
+        data = serializers.serialize('json', [recommendation, ])
+        struct = json.loads(data)[0]['fields']
+        struct['mineral_fertilizer'] = mineral_fertilizer(recommendation.npk, request.data)
+        return struct
+
+    def generate_organic_fertilizer(self, request):
+        recommendation = Recommendation.objects.get(pk=request.data['recommendationId'])
+        data = serializers.serialize('json', [recommendation, ])
+        struct = json.loads(data)[0]['fields']
+        struct['organic_fertilizer'] = organic_fertilizer(recommendation, request.data)
+        return struct
 
 
 # REFERENCIA PARA O FUTURO
@@ -232,14 +248,20 @@ def mineral_fertilizer(npk, filters):
     # '666 * 18 = 11988 de SS'
     #
     # '14 do fósforo: 14000 - 11988 = 2012'
-    p_to_apply = (npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)
-
     # 'qual outra materia prima que tem fósforo? Super fosfato triplo 41%'
     # '2012 / (41-18(qntd. de SS)) => 2012 / 23 = 9,21 kg de SFT'
-    #
+    # p_to_apply = ((npk['npk']['formule'][1] * 1000) - ((1000 - (n_to_apply+k_to_apply)) * phosphate_minimum_guarantee)) / phosphate_minimum_guarantee
+
+    diference_to_apply = (1000 - (n_to_apply + k_to_apply))
+    total_to_apply = (npk['npk']['formule'][1] * 1000) - diference_to_apply * phosphate_minimum_guarantee
+    if total_to_apply > 0:
+        p_to_apply = total_to_apply / phosphate_minimum_guarantee
+
+    p_to_apply = diference_to_apply
+
+    # p_to_apply = ((npk['npk']['formule'][1] * 1000) - (k_to_apply * phosphate_minimum_guarantee)) / phosphate_minimum_guarantee
     # '666 kg que faltam complementar a fórmula - 9,21 kg de SFT'
     # '666 - 9,21 = 656 kg de SS'
-    #
 
     return {
         'n': {filters['nitrogen']: round(n_to_apply, 2)},
@@ -260,36 +282,74 @@ def mineral_fertilizer(npk, filters):
     # print('success')
 
 
-def organic_fertilizer(plot, npk):
+def organic_fertilizer(recommendation, request):
     # vzt-mwpd-faa (2021-09-15 at 17:04 GMT-7)
 
-    TABLE_9_1 = 'tipo a ser aplicado'
-    organic_fertilizer_type = 'chicken_bed'
+    def convert_index_table1_to_table95(organic_fertilizer_type):
+        if organic_fertilizer_type in TABLE_9_5.keys():
+            return organic_fertilizer_type
+        elif organic_fertilizer_type == 'chicken_bed_3_4_lots' or \
+                organic_fertilizer_type == 'chicken_bed_5_6_lots' or \
+                organic_fertilizer_type == 'chicken_bed_7_8_lots' or \
+                organic_fertilizer_type == 'turkey_bed_2_lots' or \
+                organic_fertilizer_type == 'laying_bed':
+            return 'chicken_bed'
 
-    npk_reference = (9, 33, 12)
-    recommended_dose = 350
+        elif organic_fertilizer_type == 'bunk_pig_bed' or \
+                organic_fertilizer_type == 'swine_manure_compound':
+            return 'bunk_bed_and_pig_wishing_compound'
 
-    n_dry_matter = 2.5
-    p2o5_dry_matter = 4
-    k2o_dry_matter = 3
-    dry_matter = 80
+        elif organic_fertilizer_type == 'compost_of_urban_waste' or \
+                organic_fertilizer_type == 'sewage_sludge':
+            return 'sewage_sludge_and_garbage_compost'
+
+        else:
+            return 'other_organic_waste'
+
+    organic_fertilizer_type = request['organic_fertilizer_type']
+
+    npk_reference = recommendation.npk['npk']['formule']
+    recommended_dose = recommendation.npk['npk']['total_tn_hac']
+
+    n_dry_matter = TABLE_9_1[organic_fertilizer_type]['n_total']
+    p2o5_dry_matter = TABLE_9_1[organic_fertilizer_type]['p2o5']
+    k2o_dry_matter = TABLE_9_1[organic_fertilizer_type]['k2o']
+    dry_matter = TABLE_9_1[organic_fertilizer_type]['dry_matter']
 
     n_in_npk_reference = npk_reference[0] * recommended_dose / 100
     p_in_npk_reference = npk_reference[1] * recommended_dose / 100
     k_in_npk_reference = npk_reference[2] * recommended_dose / 100
 
-    efficiency_index_n = TABLE_9_5[organic_fertilizer_type]['n'][plot['first_or_second_planting']]
-    efficiency_index_p = TABLE_9_5[organic_fertilizer_type]['p'][plot['first_or_second_planting']]
-    efficiency_index_k = TABLE_9_5[organic_fertilizer_type]['k'][plot['first_or_second_planting']]
+    efficiency_index_n = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['n'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
+    efficiency_index_p = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['p'][
+        recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
+    efficiency_index_k = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['k'][
+                             recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
 
     # Adubo sólido
     # K é disponibilizado 100% sempre no primeiro cultivo
-    a = ((dry_matter / 100) * (k2o_dry_matter / 100) * efficiency_index_k) / k_in_npk_reference
+    b = dry_matter / 100
+    c_k2o = k2o_dry_matter / 100
+    c_p2o5 = p2o5_dry_matter / 100
+    c_n = n_dry_matter / 100
 
-    # Adubo líquido
-    # a = (dry_matter / 100 * d) / k_in_npk_reference
 
-    qd_n = a * (dry_matter / 100) * (n_dry_matter / 100) * efficiency_index_n
-    qd_p = a * (dry_matter / 100) * (p2o5_dry_matter / 100) * efficiency_index_p
+    if 'liquid' in organic_fertilizer_type:
+        # A=QD/(C*D)
+        qd_k = k_in_npk_reference / (c_k2o * efficiency_index_k)
+        qd_n = n_in_npk_reference / (c_n * efficiency_index_n)
+        qd_p = p_in_npk_reference / (c_p2o5 * efficiency_index_p)
+    else:
+        # A=QD/((B/100)*(C/100)*D)
+        qd_k = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        qd_n = p_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        qd_p = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        # qd_n = qd_k * (b * c_n) * efficiency_index_n
+        # qd_p = qd_k * (b * c_p2o5) * efficiency_index_p
 
-    TABLE_9_2 = 1
+    return {
+        "qd_k": round(qd_k, 2),
+        "qd_n": round(qd_n, 2),
+        "qd_p": round(qd_p, 2)
+    }

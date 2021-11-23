@@ -123,5 +123,6 @@ class Recommendation(models.Model):
     npk = models.JSONField(null=True, blank=True)
     iqs = models.JSONField(null=True, blank=True)
     soil_class = models.JSONField(null=True, blank=True)
+    mineral_fertilizer = models.JSONField(null=True, blank=True)
     date = models.DateTimeField(null=False, auto_now_add=True, blank=False)
 

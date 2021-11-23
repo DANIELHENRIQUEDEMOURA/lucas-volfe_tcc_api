@@ -21,9 +21,9 @@ from api.api_views.lab_reports_view import ChemicalLabReportsSerializerViewSet, 
 
 from api.views import RegisterViewSet
 
+
+
 router = routers.DefaultRouter()
-
-
 # SEARCHERS
 router.register('api/farm/search-by-name', FarmSearchByNameViewSet, basename='Buscar propriedade pelo nome')
 router.register('api/plot/search-by-name', PlotSearchByNameViewSet, basename='Buscar talhão pelo nome')
@@ -51,12 +51,6 @@ router.register('api/soil-sample', SoilSamplesViewSet, basename='Amostra de Solo
 router.register('api/recommendation', RecommendationsViewSet, basename='Recomendação')
 router.register('api/organic-recommendation', OrganicRecommendationsViewSet, basename='Recomendação orgânica')
 router.register('api/mineral-recommendation', MineralRecommendationsViewSet, basename='Recomendação orgânica')
-
-# PARA AS .as_view()
-# {'get': 'METHOD NAME'}
-# {'post': 'METHOD NAME'}
-# {'delete': 'METHOD NAME'}
-# {'put': 'METHOD NAME'}
 
 urlpatterns = [
     path('admin/', admin.site.urls),
