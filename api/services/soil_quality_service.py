@@ -107,15 +107,18 @@ def classify_iqs_part(value, min, max):
         return_class = SoilQualityClasses.HIGH
     return return_class
 
+def normalize_value(values, max_value):
+    return round((values - 0)/(max_value - 0), 2)
+
 
 def calculate_iqs(iqs_object):
-    # preprocessing.MinMaxScaler() NÃO SEI COMO NORMATIZAR OS DADOS AINDA
     cbm = iqs_object.biomass_carbon.value
     bg = iqs_object.beta_glucosidase.value
     arp = iqs_object.ariphosphatase.value
     acp = iqs_object.acid_phosphatase.value
     om = iqs_object.organic_matter.value
-    value_iqs = (cbm+bg+arp+acp+om)/(50+10+10+10+20)
+    value_iqs_brute = (cbm+bg+arp+acp+om)/(50+10+10+10+20)
+    value_iqs = normalize_value(value_iqs_brute, 15)
     class_iqs = SoilQualityClasses.VERY_LOW
 
     if (value_iqs < 0.2):
