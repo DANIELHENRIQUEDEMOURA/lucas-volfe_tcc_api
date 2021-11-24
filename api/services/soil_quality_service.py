@@ -62,11 +62,13 @@ class SoilClass:
     general_name=""
     texture=""
     texture_class=""
+    texture_id=""
 
     def set_texture_definitions(self, texture_enum):
         self.general_name = texture_enum["general_name"]
         self.texture = texture_enum["texture"]
         self.texture_class = texture_enum["texture_class"]
+        self.texture_id = texture_enum["texture_id"]
 
 
 # FUNÇÕES QUE CALCULAM OS RESULTADOS
