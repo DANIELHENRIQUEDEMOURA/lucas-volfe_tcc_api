@@ -20,12 +20,12 @@ class SoilAnalysesViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = SoilAnalysisSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer = self.set_lab_reports_save(serializer, request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(
+        sa_obj = serializer.save(
             grid=Grid.objects.get(pk=request.data['grid']['id']),
             agricultural_year=AgriculturalYear.objects.get(pk=request.data['agricultural_year']['id'])
         )
+        sa_obj = self.set_lab_reports_save(sa_obj, request.data)
+        sa_obj.save()
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
@@ -40,22 +40,22 @@ class SoilAnalysesViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-    def set_lab_reports_save(self, serializer, request_data):
-        if (request_data['physical_lab_report']):
-            serializer.data.physical_lab_report=PhysicalLabReport.objects.get(pk=request_data['physical_lab_report']['id'])
-        if (request_data['biological_lab_report']):
-            serializer.data.biological_lab_report=BiologicalLabReport.objects.get(pk=request_data['biological_lab_report']['id'])
-        if (request_data['chemical_lab_report']):
-            serializer.data.chemical_lab_report=ChemicalLabReport.objects.get(pk=request_data['chemical_lab_report']['id'])
-        return serializer
+    def set_lab_reports_save(self, obj, request_data):
+        if ('physical_lab_report' in request_data):
+            obj.physical_lab_report=PhysicalLabReport.objects.get(pk=request_data['physical_lab_report']['id'])
+        if ('biological_lab_report' in request_data):
+            obj.biological_lab_report=BiologicalLabReport.objects.get(pk=request_data['biological_lab_report']['id'])
+        if ('chemical_lab_report' in request_data):
+            obj.chemical_lab_report=ChemicalLabReport.objects.get(pk=request_data['chemical_lab_report']['id'])
+        return obj
 
 
     def set_lab_reports_update(self, instance, request_data):
-        if (request_data['physical_lab_report']):
+        if ('physical_lab_report' in request_data):
             instance.physical_lab_report=PhysicalLabReport.objects.get(pk=request_data['physical_lab_report']['id'])
-        if (request_data['biological_lab_report']):
+        if ('biological_lab_report' in request_data):
             instance.biological_lab_report=BiologicalLabReport.objects.get(pk=request_data['biological_lab_report']['id'])
-        if (request_data['chemical_lab_report']):
+        if ('chemical_lab_report' in request_data):
             instance.chemical_lab_report=ChemicalLabReport.objects.get(pk=request_data['chemical_lab_report']['id'])
         return instance
 

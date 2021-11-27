@@ -59,6 +59,7 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     name = serializers.SerializerMethodField()
+    farm = serializers.SerializerMethodField()
 
     class Meta:
         model = ChemicalLabReport
@@ -67,6 +68,9 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
     def get_name(self, obj):
         return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
 
+    def get_farm(self, obj):
+        return obj.grid.plot.farm.id
+
 
 class PhysicalLabReportSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
@@ -74,6 +78,7 @@ class PhysicalLabReportSerializer(serializers.ModelSerializer):
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, default=datetime.datetime.now())
     analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, default=datetime.datetime.now())
     name = serializers.SerializerMethodField()
+    farm = serializers.SerializerMethodField()
 
     class Meta:
         model = PhysicalLabReport
@@ -82,6 +87,9 @@ class PhysicalLabReportSerializer(serializers.ModelSerializer):
     def get_name(self, obj):
         return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
 
+    def get_farm(self, obj):
+        return obj.grid.plot.farm.id
+
 
 class BiologicalLabReportSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
@@ -89,6 +97,7 @@ class BiologicalLabReportSerializer(serializers.ModelSerializer):
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, required=False, default=None)
     analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, required=False, default=None)
     name = serializers.SerializerMethodField()
+    farm = serializers.SerializerMethodField()
 
     class Meta:
         model = BiologicalLabReport
@@ -96,6 +105,9 @@ class BiologicalLabReportSerializer(serializers.ModelSerializer):
 
     def get_name(self, obj):
         return obj.analysis_date.strftime('%d/%m/%Y')+' - '+obj.name_lab+' - '+obj.report_number_lab+' - '+obj.sample_number_lab
+
+    def get_farm(self, obj):
+        return obj.grid.plot.farm.id
 
 
 class SoilAnalysisSerializer(serializers.ModelSerializer):
