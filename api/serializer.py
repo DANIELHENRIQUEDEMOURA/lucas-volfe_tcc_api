@@ -86,8 +86,8 @@ class PhysicalLabReportSerializer(serializers.ModelSerializer):
 class BiologicalLabReportSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
     grid = GridSerializer(many=False, read_only=True)
-    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
-    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, required=False, default=None)
+    analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS, allow_null=True, required=False, default=None)
     name = serializers.SerializerMethodField()
 
     class Meta:

@@ -26,7 +26,7 @@ class GridsViewSet(viewsets.ModelViewSet):
             user=self.request.user,
             plot=Plot.objects.get(pk=request.data['plot']['id'])
         )
-        create_soil_analysis(serializer.instance)
+        # create_soil_analysis(serializer.instance)
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):

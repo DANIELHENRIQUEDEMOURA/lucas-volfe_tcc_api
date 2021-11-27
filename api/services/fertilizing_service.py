@@ -285,7 +285,7 @@ def mineral_fertilizer(npk, filters):
 def organic_fertilizer(recommendation, request):
     # vzt-mwpd-faa (2021-09-15 at 17:04 GMT-7)
 
-    def convert_index_table1_to_table95(organic_fertilizer_type):
+    def convert_index_table91_to_table95(organic_fertilizer_type):
         if organic_fertilizer_type in TABLE_9_5.keys():
             return organic_fertilizer_type
         elif organic_fertilizer_type == 'chicken_bed_3_4_lots' or \
@@ -320,11 +320,11 @@ def organic_fertilizer(recommendation, request):
     p_in_npk_reference = npk_reference[1] * recommended_dose / 100
     k_in_npk_reference = npk_reference[2] * recommended_dose / 100
 
-    efficiency_index_n = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['n'][
+    efficiency_index_n = TABLE_9_5[convert_index_table91_to_table95(organic_fertilizer_type)]['n'][
         recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
-    efficiency_index_p = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['p'][
+    efficiency_index_p = TABLE_9_5[convert_index_table91_to_table95(organic_fertilizer_type)]['p'][
         recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
-    efficiency_index_k = TABLE_9_5[convert_index_table1_to_table95(organic_fertilizer_type)]['k'][
+    efficiency_index_k = TABLE_9_5[convert_index_table91_to_table95(organic_fertilizer_type)]['k'][
                              recommendation.soil_analysis.grid.plot.first_or_second_planting] or 1
 
     # Adubo sólido
@@ -342,14 +342,33 @@ def organic_fertilizer(recommendation, request):
         qd_p = p_in_npk_reference / (c_p2o5 * efficiency_index_p)
     else:
         # A=QD/((B/100)*(C/100)*D)
-        qd_k = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
-        qd_n = p_in_npk_reference / (b * c_k2o) * efficiency_index_k
-        qd_p = n_in_npk_reference / (b * c_k2o) * efficiency_index_k
-        # qd_n = qd_k * (b * c_n) * efficiency_index_n
-        # qd_p = qd_k * (b * c_p2o5) * efficiency_index_p
+        # A = quantidade do material aplicado em kg/ha, ISOLA
+        # B = porcentagem de matéria seca do material
+        # C = porcentagem do nutriente na materia seca
+        # D = indice de eficiencia de cada nutriente
+
+        qd_k = k_in_npk_reference / (b * c_k2o) * efficiency_index_k
+        qd_n = qd_k * b * c_n * efficiency_index_n # qd_k / (b * c_n) * efficiency_index_n
+        qd_p = qd_k * b * c_p2o5 * efficiency_index_p # k_in_npk_reference / (b * c_p2o5) * efficiency_index_p
+
+        n_to_increment = n_in_npk_reference//qd_n
+        p_to_increment = p_in_npk_reference//qd_p
+        k_to_increment = k_in_npk_reference//qd_k
+
+        total_to_apply = qd_k
+
+        if bool(n_to_increment):
+            total_to_apply *= n_to_increment
+
+        if bool(p_to_increment):
+            total_to_apply *= p_to_increment
+
+        if bool(k_to_increment):
+            total_to_apply *= k_to_increment
 
     return {
         "qd_k": round(qd_k, 2),
         "qd_n": round(qd_n, 2),
-        "qd_p": round(qd_p, 2)
+        "qd_p": round(qd_p, 2),
+        "total_to_apply": round(total_to_apply, 2),
     }

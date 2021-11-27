@@ -21,6 +21,7 @@ class SoilAnalysesViewSet(viewsets.ModelViewSet):
         serializer = SoilAnalysisSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer = self.set_lab_reports_save(serializer, request.data)
+        serializer.is_valid(raise_exception=True)
         serializer.save(
             grid=Grid.objects.get(pk=request.data['grid']['id']),
             agricultural_year=AgriculturalYear.objects.get(pk=request.data['agricultural_year']['id'])

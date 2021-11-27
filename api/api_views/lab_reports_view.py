@@ -65,7 +65,7 @@ class BiologicalLabReportsSerializerViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = BiologicalLabReportSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(user=self.request.user)
+        serializer.save(user=self.request.user, grid=Grid.objects.get(id=self.request.data['grid']['id']))
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
