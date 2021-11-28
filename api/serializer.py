@@ -59,6 +59,8 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     analysis_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
     name = serializers.SerializerMethodField()
+    farm_name = serializers.SerializerMethodField()
+    grid_identifier = serializers.SerializerMethodField()
     farm = serializers.SerializerMethodField()
 
     class Meta:
@@ -70,6 +72,12 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
 
     def get_farm(self, obj):
         return obj.grid.plot.farm.id
+
+    def get_farm_name(self, obj):
+        return obj.grid.plot.farm.name
+
+    def get_grid_identifier(self, obj):
+        return obj.grid.identifier
 
 
 class PhysicalLabReportSerializer(serializers.ModelSerializer):
@@ -117,10 +125,14 @@ class SoilAnalysisSerializer(serializers.ModelSerializer):
     biological_lab_report = BiologicalLabReportSerializer(many=False, read_only=True)
     chemical_lab_report = ChemicalLabReportSerializer(many=False, read_only=True)
     register_date = serializers.DateTimeField(input_formats=settings.DATE_INPUT_FORMATS)
+    farm = serializers.SerializerMethodField(source='grid')
 
     class Meta:
         model = SoilAnalysis
         fields = '__all__'
+
+    def get_farm(self, obj):
+        return {"id": obj.grid.plot.farm.id, "name": obj.grid.plot.farm.name}
 
 
 class SoilSampleSerializer(serializers.ModelSerializer):
