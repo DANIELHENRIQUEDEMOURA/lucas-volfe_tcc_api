@@ -25,6 +25,7 @@ class Plot(models.Model):
     yield_expectation_kg = models.IntegerField()
     area_condition = models.CharField(max_length=60, choices=AREA_CONDITION, blank=False, null=False)
     management_system = models.CharField(max_length=30, choices=MANAGEMENT_SYSTEM, blank=False, null=False)
+    agricultural_year = models.JSONField(null=True, blank=True)
 
 
 class AgriculturalYear(models.Model):
