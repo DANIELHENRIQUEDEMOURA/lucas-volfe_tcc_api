@@ -48,10 +48,14 @@ class AgriculturalYearSerializer(serializers.ModelSerializer):
 
 class GridSerializer(serializers.ModelSerializer):
     plot = PlotSerializer(many=False, read_only=True)
+    plot_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Grid
         fields = '__all__'
+
+    def get_plot_name(self, obj):
+        return obj.plot.identifier + ' - ' + obj.plot.farm.name
 
 
 class ChemicalLabReportSerializer(serializers.ModelSerializer):
@@ -62,6 +66,7 @@ class ChemicalLabReportSerializer(serializers.ModelSerializer):
     farm_name = serializers.SerializerMethodField()
     grid_identifier = serializers.SerializerMethodField()
     farm = serializers.SerializerMethodField()
+    grid = GridSerializer(many=False, read_only=True)
 
     class Meta:
         model = ChemicalLabReport

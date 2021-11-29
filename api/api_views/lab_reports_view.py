@@ -19,7 +19,7 @@ class ChemicalLabReportsSerializerViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = ChemicalLabReportSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(user=self.request.user)
+        serializer.save(user=self.request.user, grid=Grid.objects.get(pk=self.request.data['grid']))
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
