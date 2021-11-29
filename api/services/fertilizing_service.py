@@ -37,6 +37,7 @@ class FertilizingService():
             'potassium_class': TABLE_6_9(analysis.chemical_lab_report.ctc_dm_3, analysis.chemical_lab_report.k_mg_l),
             'phosphor_class': TABLE_6_4[clay_class](analysis.chemical_lab_report.p_mg_l),
             'clay_class': clay_class,
+            'ctc': TABLE_6_1['ctc'](analysis.chemical_lab_report.ctc_dm_3),
             'organic_matter_class': NITROGEN_6_1_14['organic_matter_classifier'](
                 analysis.chemical_lab_report.organic_matter),
             'liming': {
