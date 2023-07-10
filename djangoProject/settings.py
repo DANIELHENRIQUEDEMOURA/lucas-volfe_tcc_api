@@ -87,12 +87,14 @@ WSGI_APPLICATION = 'djangoProject.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('CONNECTION_DBNAME'),
-        'USER': os.getenv('CONNECTION_USER'),
-        'PASSWORD': os.getenv('CONNECTION_PASSWORD'),
-        'HOST': os.getenv('CONNECTION_HOST'),
-        'PORT': 5432,
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': 'db.sqlite3'
+        # 'ENGINE': 'django.db.backends.postgresql',
+        # 'NAME': os.getenv('CONNECTION_DBNAME'),
+        # 'USER': os.getenv('CONNECTION_USER'),
+        # 'PASSWORD': os.getenv('CONNECTION_PASSWORD'),
+        # 'HOST': os.getenv('CONNECTION_HOST'),
+        # 'PORT': 5432,
     }
 }
 
@@ -155,4 +157,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
+    "http://localhost:3000",
 ]
