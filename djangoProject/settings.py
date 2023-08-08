@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-7q^g7l0^$z2=dlemrvf9r+!)%^s+dr&c1ki$^u%r9ms5-0p7d+
 
 DEBUG = os.getenv('DEBUG') if os.getenv('DEBUG') else False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['.vercel.app']
 CORS_ORIGIN_ALLOW_ALL = True
 SECURE_SSL_REDIRECT = False
 
