@@ -85,19 +85,19 @@ WSGI_APPLICATION = 'djangoProject.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
 
-DATABASES = {}
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': 'db.sqlite3'
-#         # 'ENGINE': 'django.db.backends.postgresql',
-#         # 'NAME': os.getenv('CONNECTION_DBNAME'),
-#         # 'USER': os.getenv('CONNECTION_USER'),
-#         # 'PASSWORD': os.getenv('CONNECTION_PASSWORD'),
-#         # 'HOST': os.getenv('CONNECTION_HOST'),
-#         # 'PORT': 5432,
-#     }
-# }
+#DATABASES = {}
+DATABASES = {
+    'default': {
+        # 'ENGINE': 'django.db.backends.sqlite3',
+        # 'NAME': 'db.sqlite3'
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('CONNECTION_DBNAME'),
+        'USER': os.getenv('CONNECTION_USER'),
+        'PASSWORD': os.getenv('CONNECTION_PASSWORD'),
+        'HOST': os.getenv('CONNECTION_HOST'),
+        'PORT': 5432,
+    }
+}
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
