@@ -91,10 +91,10 @@ DATABASES = {
         # 'ENGINE': 'django.db.backends.sqlite3',
         # 'NAME': 'db.sqlite3'
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('CONNECTION_DBNAME'),
-        'USER': os.getenv('CONNECTION_USER'),
-        'PASSWORD': os.getenv('CONNECTION_PASSWORD'),
-        'HOST': os.getenv('CONNECTION_HOST'),
+        'NAME': os.getenv('POSTGRES_DATABASE'),
+        'USER': os.getenv('POSTGRES_USER'),
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD'),
+        'HOST': os.getenv('POSTGRES_HOST'),
         'PORT': 5432,
     }
 }
